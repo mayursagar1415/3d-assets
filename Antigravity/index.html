@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WildGrass — 16 Grass Variants Showcase (Blender-Style Viewport)</title>
+  <title>WildGrass — 16 Moss Types &amp; 16 Grass Variants (Blender Viewport)</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
   <style>
     :root {
@@ -42,7 +42,7 @@
       position: fixed;
       top: 14px;
       right: 14px;
-      width: 332px;
+      width: 340px;
       max-height: calc(100vh - 28px);
       overflow-y: auto;
       background: var(--panel);
@@ -123,7 +123,7 @@
       color: var(--text);
       border-radius: 7px;
       padding: 7px 9px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 600;
       transition: all 0.15s ease;
     }
@@ -198,22 +198,22 @@
 
   <div class="viewport-overlay">
     <div>User Perspective · <span class="hl">Blender-Style 16-Cube Showcase</span></div>
-    <div id="overlay-obj">(16) Cubes · All 16 WildGrass Variants</div>
+    <div id="overlay-obj">(16) Cubes · All 16 Unique Moss &amp; Bryophyte Types</div>
   </div>
 
   <aside class="hud">
-    <h1>WildGrass <span class="badge">16 Variants</span></h1>
-    <div class="subtitle">16 unique procedural grass &amp; flora species on 16 Blender Cubes</div>
-
-    <div class="section-label">Camera Focus (Click Any Cube or Variant)</div>
-    <button id="btn-focus-all" class="full-btn active-orange" onclick="focusCube(-1)">Show All 16 Cubes (4×4 Grid)</button>
-    <div class="variant-list" id="variant-buttons"></div>
+    <h1>WildGrass <span class="badge">16+16 Types</span></h1>
+    <div class="subtitle">16 distinct Moss/Liverwort species + 16 Grass species</div>
 
     <div class="section-label">Layer Mode</div>
     <div class="btn-grid">
-      <button id="btn-mode-grass" class="active" onclick="setLayerMode('GRASS')">Grass Variants</button>
-      <button id="btn-mode-moss" onclick="setLayerMode('MOSS')">Old Wall Moss</button>
+      <button id="btn-mode-moss" class="active" onclick="setLayerMode('MOSS')">Old Wall Moss (16)</button>
+      <button id="btn-mode-grass" onclick="setLayerMode('GRASS')">Grass Variants (16)</button>
     </div>
+
+    <div class="section-label">Camera Focus (Click Any Cube or Type)</div>
+    <button id="btn-focus-all" class="full-btn active-orange" onclick="focusCube(-1)">Show All 16 Cubes (4×4 Grid)</button>
+    <div class="variant-list" id="variant-buttons"></div>
 
     <div class="section-label">Growth Ring (Press <span class="kbd">V</span> + Move Mouse)</div>
     <div class="dial-row">
@@ -226,8 +226,8 @@
     <button class="play-btn" id="btn-play" onclick="toggleGrowOverTime()">▶ Grow Over Time (120 Frames / 4s)</button>
 
     <div class="meta" id="variant-desc">
-      <b>All 16 Variants Active:</b><br/>
-      Click any Cube in the 3D viewport or pick from the list above to inspect its custom blades, stalks &amp; blooms up close.
+      <b>16 Unique Moss &amp; Bryophyte Types:</b><br/>
+      Includes Liverwort "Little Lips", Wall Screw-Moss stalks, Grimmia cushions, Feather Moss, Haircap Stars, Sphagnum, Hornworts, Umbrella Moss, Reindeer Lichen, Spanish Moss &amp; more.
     </div>
   </aside>
 
@@ -301,14 +301,11 @@
       new THREE.Vector3(0, -0.998, -axisLen), new THREE.Vector3(0, -0.998, axisLen)
     ]), new THREE.LineBasicMaterial({ color: 0x54a84a })));
 
-    // --- Helper: Floor Label Plaque ---
-    function createLabelSprite(title, sub, accentHex) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 128;
+    // --- Helper: Dynamic Floor Plaque Texture ---
+    function drawPlaqueTexture(canvas, title, sub, accentHex) {
       const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = 'rgba(20, 22, 24, 0.9)';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(20, 22, 24, 0.92)';
       ctx.strokeStyle = accentHex;
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -317,33 +314,52 @@
       ctx.stroke();
 
       ctx.fillStyle = accentHex;
-      ctx.font = 'bold 33px Segoe UI, sans-serif';
-      ctx.fillText(title, 30, 56);
+      ctx.font = 'bold 31px Segoe UI, sans-serif';
+      ctx.fillText(title, 28, 56);
 
-      ctx.fillStyle = '#d0d0d0';
-      ctx.font = '23px Segoe UI, sans-serif';
-      ctx.fillText(sub, 30, 95);
+      ctx.fillStyle = '#d4d4d4';
+      ctx.font = '22px Segoe UI, sans-serif';
+      ctx.fillText(sub, 28, 95);
+    }
 
+    function createDynamicPlaque() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
       const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 0.44), mat);
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.82, 0.45), mat);
       mesh.rotation.x = -Math.PI / 2.6;
-      return mesh;
+      return { mesh, canvas, tex };
     }
 
-    // --- Procedural Geometry Builders ---
+    // Shared Geometry Push Helpers
+    function pushQuad(positions, colors, indices, p0, p1, p2, p3, colA, colB = colA) {
+      const base = positions.length / 3;
+      positions.push(...p0, ...p1, ...p2, ...p3);
+      colors.push(colA.r, colA.g, colA.b, colA.r, colA.g, colA.b, colB.r, colB.g, colB.b, colB.r, colB.g, colB.b);
+      indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
 
-    // 1. Curved Tapered Blade (flexible height, bend, twist, s-wave, colors)
+    function finalizeGeo(positions, colors, indices) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // =========================================================================
+    //  GRASS GEOMETRY BUILDERS (16 GRASS VARIANTS)
+    // =========================================================================
     function createBladeGeometry({
       height = 0.38, baseWidth = 0.022, bend = 0.12, twist = 0.0, sWave = 0.0,
       rootHex = 0x284718, midHex = 0x5a8c2a, tipHex = 0xa6bd46, segs = 5
     }) {
       const positions = [], colors = [], indices = [];
-      const cRoot = new THREE.Color(rootHex);
-      const cMid = new THREE.Color(midHex);
-      const cTip = new THREE.Color(tipHex);
-
+      const cRoot = new THREE.Color(rootHex), cMid = new THREE.Color(midHex), cTip = new THREE.Color(tipHex);
       for (let i = 0; i <= segs; i++) {
         const t = i / segs;
         const w = baseWidth * (1 - Math.pow(t, 1.35)) * 0.5;
@@ -351,11 +367,7 @@
         const z = Math.pow(t, 1.85) * bend + Math.sin(t * Math.PI * 2) * sWave;
         const ang = t * twist;
         const cos = Math.cos(ang), sin = Math.sin(ang);
-
-        const c = t < 0.55
-          ? cRoot.clone().lerp(cMid, t / 0.55)
-          : cMid.clone().lerp(cTip, (t - 0.55) / 0.45);
-
+        const c = t < 0.55 ? cRoot.clone().lerp(cMid, t / 0.55) : cMid.clone().lerp(cTip, (t - 0.55) / 0.45);
         if (i < segs) {
           positions.push(-w * cos, y, z - w * sin, w * cos, y, z + w * sin);
           colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
@@ -370,37 +382,21 @@
       }
       const lp = (segs - 1) * 2, tip = segs * 2;
       indices.push(lp, lp + 1, tip);
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+      return finalizeGeo(positions, colors, indices);
     }
 
-    // 2. Plume / Foxtail / Heather Spike (crossed multi-segment planes with custom shape)
     function createPlumeGeometry({
       height = 0.56, stalkHex = 0x7a4b2a, baseHex = 0xd98f6c, tipHex = 0xf7e6d0,
       startT = 0.42, maxW = 0.042, bend = 0.16, segs = 7
     }) {
       const positions = [], colors = [], indices = [];
-      const stalkCol = new THREE.Color(stalkHex);
-      const plumeBase = new THREE.Color(baseHex);
-      const plumeTip = new THREE.Color(tipHex);
-
+      const stalkCol = new THREE.Color(stalkHex), plumeBase = new THREE.Color(baseHex), plumeTip = new THREE.Color(tipHex);
       const addPlane = (rotY) => {
-        const cos = Math.cos(rotY), sin = Math.sin(rotY);
-        const startIdx = positions.length / 3;
+        const cos = Math.cos(rotY), sin = Math.sin(rotY), startIdx = positions.length / 3;
         for (let i = 0; i <= segs; i++) {
-          const t = i / segs;
-          const y = t * height;
-          const bendZ = Math.pow(t, 2.0) * bend;
+          const t = i / segs, y = t * height, bendZ = Math.pow(t, 2.0) * bend;
           let w = 0.0045;
-          if (t >= startT) {
-            const pt = (t - startT) / (1 - startT);
-            w = maxW * Math.sin(pt * Math.PI) + 0.004;
-          }
+          if (t >= startT) w = maxW * Math.sin(((t - startT) / (1 - startT)) * Math.PI) + 0.004;
           const c = t < startT ? stalkCol : plumeBase.clone().lerp(plumeTip, (t - startT) / (1 - startT));
           positions.push(-w * cos, y, bendZ - w * sin, w * cos, y, bendZ + w * sin);
           colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
@@ -410,41 +406,23 @@
           indices.push(a, b, c, b, d, c);
         }
       };
-      addPlane(0);
-      addPlane(Math.PI / 2);
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+      addPlane(0); addPlane(Math.PI / 2);
+      return finalizeGeo(positions, colors, indices);
     }
 
-    // 3. Radiating Spiky Tuft (Fescue or Desert Agave Rosette)
     function createRosetteTuftGeometry({
       spikes = 5, height = 0.25, spread = 0.17, width = 0.006,
       baseHex = 0x284e66, midHex = 0x639cb8, tipHex = 0xdcf5ff
     }) {
       const positions = [], colors = [], indices = [];
-      const cBase = new THREE.Color(baseHex);
-      const cMid = new THREE.Color(midHex);
-      const cTip = new THREE.Color(tipHex);
-
+      const cBase = new THREE.Color(baseHex), cMid = new THREE.Color(midHex), cTip = new THREE.Color(tipHex);
       for (let s = 0; s < spikes; s++) {
         const ang = (s / spikes) * Math.PI * 2 + 0.25;
-        const tilt = spread + (s % 2) * 0.06;
-        const h = height + (s % 2) * 0.05;
-        const dx = Math.cos(ang), dz = Math.sin(ang);
-        const px = -dz * width, pz = dx * width;
-
-        const base = positions.length / 3;
-        const segs = 3;
+        const tilt = spread + (s % 2) * 0.06, h = height + (s % 2) * 0.05;
+        const dx = Math.cos(ang), dz = Math.sin(ang), px = -dz * width, pz = dx * width;
+        const base = positions.length / 3, segs = 3;
         for (let i = 0; i <= segs; i++) {
-          const t = i / segs;
-          const r = Math.pow(t, 1.15) * tilt;
-          const y = t * h;
-          const w = 1 - t * 0.88;
+          const t = i / segs, r = Math.pow(t, 1.15) * tilt, y = t * h, w = 1 - t * 0.88;
           const c = t < 0.5 ? cBase.clone().lerp(cMid, t * 2) : cMid.clone().lerp(cTip, (t - 0.5) * 2);
           if (i < segs) {
             positions.push(dx * r - px * w, y, dz * r - pz * w, dx * r + px * w, y, dz * r + pz * w);
@@ -461,28 +439,15 @@
         const lp = base + (segs - 1) * 2, tip = base + segs * 2;
         indices.push(lp, lp + 1, tip);
       }
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+      return finalizeGeo(positions, colors, indices);
     }
 
-    // 4. Jointed Bamboo Culm + Side Leaves
     function createBambooShootGeometry() {
       const positions = [], colors = [], indices = [];
-      const culmDark = new THREE.Color(0x3a5e22);
-      const culmBright = new THREE.Color(0x78ad3b);
-      const leafCol = new THREE.Color(0x63a634);
-
+      const culmDark = new THREE.Color(0x3a5e22), culmBright = new THREE.Color(0x78ad3b), leafCol = new THREE.Color(0x63a634);
       const h = 0.56, segs = 6, r = 0.011;
       for (let i = 0; i <= segs; i++) {
-        const t = i / segs;
-        const y = t * h;
-        const rad = r * (1 - t * 0.45);
-        const c = culmDark.clone().lerp(culmBright, t);
+        const t = i / segs, y = t * h, rad = r * (1 - t * 0.45), c = culmDark.clone().lerp(culmBright, t);
         for (let k = 0; k < 4; k++) {
           const a = (k / 4) * Math.PI * 2;
           positions.push(Math.cos(a) * rad, y, Math.sin(a) * rad);
@@ -496,44 +461,19 @@
           indices.push(a, b, c, b, d, c);
         }
       }
-      // Side bamboo lance leaves at upper nodes
       const addLeaf = (y0, ang) => {
-        const cos = Math.cos(ang), sin = Math.sin(ang);
-        const px = -sin * 0.016, pz = cos * 0.016;
-        const base = positions.length / 3;
-        const pts = [
-          [0, y0, 0],
-          [cos * 0.06 + px, y0 + 0.025, sin * 0.06 + pz],
-          [cos * 0.06 - px, y0 + 0.025, sin * 0.06 - pz],
-          [cos * 0.14, y0 - 0.01, sin * 0.14]
-        ];
-        pts.forEach(p => {
-          positions.push(p[0], p[1], p[2]);
-          colors.push(leafCol.r, leafCol.g, leafCol.b);
-        });
+        const cos = Math.cos(ang), sin = Math.sin(ang), px = -sin * 0.016, pz = cos * 0.016, base = positions.length / 3;
+        [[0, y0, 0], [cos * 0.06 + px, y0 + 0.025, sin * 0.06 + pz], [cos * 0.06 - px, y0 + 0.025, sin * 0.06 - pz], [cos * 0.14, y0 - 0.01, sin * 0.14]]
+          .forEach(p => { positions.push(...p); colors.push(leafCol.r, leafCol.g, leafCol.b); });
         indices.push(base, base + 1, base + 3, base, base + 3, base + 2);
       };
-      addLeaf(0.28, 0.4);
-      addLeaf(0.38, 2.5);
-      addLeaf(0.47, 4.4);
-      addLeaf(0.52, 1.1);
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+      addLeaf(0.28, 0.4); addLeaf(0.38, 2.5); addLeaf(0.47, 4.4); addLeaf(0.52, 1.1);
+      return finalizeGeo(positions, colors, indices);
     }
 
-    // 5. Marsh Cattail Reed (tall green stalk + velvety dark brown cylindrical spike)
     function createCattailGeometry() {
       const positions = [], colors = [], indices = [];
-      const stalkCol = new THREE.Color(0x476b2c);
-      const headCol = new THREE.Color(0x4a2716);
-      const tipCol = new THREE.Color(0x7d4c2d);
-
-      const segs = 7, h = 0.62;
+      const stalkCol = new THREE.Color(0x476b2c), headCol = new THREE.Color(0x4a2716), tipCol = new THREE.Color(0x7d4c2d);
       const addCyl = (y0, y1, rad, col) => {
         const base = positions.length / 3;
         for (let row = 0; row <= 1; row++) {
@@ -549,217 +489,111 @@
           indices.push(base + k, base + next, base + 6 + k, base + next, base + 6 + next, base + 6 + k);
         }
       };
-      addCyl(0, 0.38, 0.005, stalkCol);
-      addCyl(0.38, 0.54, 0.019, headCol);
-      addCyl(0.54, h, 0.003, tipCol);
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+      addCyl(0, 0.38, 0.005, stalkCol); addCyl(0.38, 0.54, 0.019, headCol); addCyl(0.54, 0.62, 0.003, tipCol);
+      return finalizeGeo(positions, colors, indices);
     }
 
-    // 6. Three-Leaf Clover / Shamrock Stem
     function createCloverLeafGeometry() {
       const positions = [], colors = [], indices = [];
-      const stemCol = new THREE.Color(0x3a6e22);
-      const leafDark = new THREE.Color(0x226626);
-      const leafBright = new THREE.Color(0x52ad42);
-
+      const stemCol = new THREE.Color(0x3a6e22), leafDark = new THREE.Color(0x226626), leafBright = new THREE.Color(0x52ad42);
       const h = 0.14, sw = 0.003;
-      const addQuad = (p0, p1, p2, p3, col) => {
-        const base = positions.length / 3;
-        [p0, p1, p2, p3].forEach(p => {
-          positions.push(p[0], p[1], p[2]);
-          colors.push(col.r, col.g, col.b);
-        });
-        indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
-      };
-      addQuad([-sw, 0, 0], [sw, 0, 0], [sw, h, 0], [-sw, h, 0], stemCol);
-      addQuad([0, 0, -sw], [0, 0, sw], [0, h, sw], [0, h, -sw], stemCol);
-
-      // 3 rounded leaflets at top
+      pushQuad(positions, colors, indices, [-sw, 0, 0], [sw, 0, 0], [sw, h, 0], [-sw, h, 0], stemCol);
+      pushQuad(positions, colors, indices, [0, 0, -sw], [0, 0, sw], [0, h, sw], [0, h, -sw], stemCol);
       for (let l = 0; l < 3; l++) {
-        const a = (l / 3) * Math.PI * 2;
-        const cos = Math.cos(a), sin = Math.sin(a);
-        const cx = cos * 0.028, cz = sin * 0.028;
-        const cIdx = positions.length / 3;
-        positions.push(cx, h + 0.005, cz);
-        colors.push(leafDark.r, leafDark.g, leafDark.b);
-        const lr = 0.026;
+        const a = (l / 3) * Math.PI * 2, cx = Math.cos(a) * 0.028, cz = Math.sin(a) * 0.028, cIdx = positions.length / 3;
+        positions.push(cx, h + 0.005, cz); colors.push(leafDark.r, leafDark.g, leafDark.b);
         for (let k = 0; k < 6; k++) {
           const ka = (k / 6) * Math.PI * 2;
-          positions.push(cx + Math.cos(ka) * lr, h, cz + Math.sin(ka) * lr);
+          positions.push(cx + Math.cos(ka) * 0.026, h, cz + Math.sin(ka) * 0.026);
           colors.push(leafBright.r, leafBright.g, leafBright.b);
         }
-        for (let k = 0; k < 6; k++) {
-          indices.push(cIdx, cIdx + 1 + k, cIdx + 1 + ((k + 1) % 6));
-        }
+        for (let k = 0; k < 6; k++) indices.push(cIdx, cIdx + 1 + k, cIdx + 1 + ((k + 1) % 6));
       }
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+      return finalizeGeo(positions, colors, indices);
     }
 
-    // 7. Glowing Spore / Ember / Synth Prism Stalk
-    function createGlowingStalkGeometry({
-      height = 0.34, stalkHex = 0x2d184a, tipHex = 0x52ffdf, altHex = 0xff4fd8, prism = false
-    }) {
+    function createGlowingStalkGeometry({ height = 0.34, stalkHex = 0x2d184a, tipHex = 0x52ffdf, altHex = 0xff4fd8, prism = false }) {
       const positions = [], colors = [], indices = [];
-      const stalkCol = new THREE.Color(stalkHex);
-      const colA = new THREE.Color(tipHex);
-      const colB = new THREE.Color(altHex);
-
+      const stalkCol = new THREE.Color(stalkHex), colA = new THREE.Color(tipHex), colB = new THREE.Color(altHex);
       const segs = 4, w = 0.005;
       for (let i = 0; i <= segs; i++) {
-        const t = i / segs;
-        const y = t * height;
-        const z = prism ? 0 : Math.sin(t * Math.PI) * 0.045;
-        positions.push(-w, y, z, w, y, z);
-        colors.push(stalkCol.r, stalkCol.g, stalkCol.b, stalkCol.r, stalkCol.g, stalkCol.b);
+        const t = i / segs, y = t * height, z = prism ? 0 : Math.sin(t * Math.PI) * 0.045;
+        positions.push(-w, y, z, w, y, z); colors.push(stalkCol.r, stalkCol.g, stalkCol.b, stalkCol.r, stalkCol.g, stalkCol.b);
       }
       for (let i = 0; i < segs; i++) {
         const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
         indices.push(a, b, c, b, d, c);
       }
-
-      const oy = height + (prism ? 0.035 : 0.018);
-      const r = prism ? 0.022 : 0.026;
-      const top = positions.length / 3;
-      positions.push(0, oy + r * (prism ? 2.1 : 1.3), 0); colors.push(colA.r, colA.g, colA.b);
-      const bot = positions.length / 3;
-      positions.push(0, oy - r * (prism ? 1.6 : 1.1), 0); colors.push(colB.r, colB.g, colB.b);
-      const ringStart = positions.length / 3;
-      const sides = prism ? 4 : 6;
+      const oy = height + (prism ? 0.035 : 0.018), r = prism ? 0.022 : 0.026;
+      const top = positions.length / 3; positions.push(0, oy + r * (prism ? 2.1 : 1.3), 0); colors.push(colA.r, colA.g, colA.b);
+      const bot = positions.length / 3; positions.push(0, oy - r * (prism ? 1.6 : 1.1), 0); colors.push(colB.r, colB.g, colB.b);
+      const ringStart = positions.length / 3, sides = prism ? 4 : 6;
       for (let i = 0; i < sides; i++) {
         const a = (i / sides) * Math.PI * 2;
         positions.push(Math.cos(a) * r, oy, Math.sin(a) * r);
-        const col = i % 2 === 0 ? colA : colB;
-        colors.push(col.r, col.g, col.b);
+        const col = i % 2 === 0 ? colA : colB; colors.push(col.r, col.g, col.b);
       }
       for (let i = 0; i < sides; i++) {
         const next = (i + 1) % sides;
         indices.push(top, ringStart + i, ringStart + next);
         indices.push(bot, ringStart + next, ringStart + i);
       }
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+      return finalizeGeo(positions, colors, indices);
     }
 
-    // 8. Drooping Wheat / Rye Ear
     function createWheatEarGeometry(stalkHex = 0x9e7d2c, grainHex = 0xf2ca52, awnHex = 0xfae89e) {
       const positions = [], colors = [], indices = [];
-      const stalkCol = new THREE.Color(stalkHex);
-      const grainCol = new THREE.Color(grainHex);
-      const awnCol = new THREE.Color(awnHex);
-
+      const stalkCol = new THREE.Color(stalkHex), grainCol = new THREE.Color(grainHex), awnCol = new THREE.Color(awnHex);
       const segs = 7, h = 0.54;
       for (let i = 0; i <= segs; i++) {
-        const t = i / segs;
-        const y = t * h - Math.pow(Math.max(0, t - 0.5), 2) * 0.25;
-        const z = Math.pow(t, 2.2) * 0.16;
+        const t = i / segs, y = t * h - Math.pow(Math.max(0, t - 0.5), 2) * 0.25, z = Math.pow(t, 2.2) * 0.16;
         const w = t < 0.5 ? 0.004 : (t < 0.92 ? 0.020 * Math.sin(((t - 0.5) / 0.45) * Math.PI) + 0.005 : 0.002);
         const c = t < 0.5 ? stalkCol : (t < 0.88 ? grainCol : awnCol);
-        positions.push(-w, y, z, w, y, z);
-        colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+        positions.push(-w, y, z, w, y, z); colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
       }
       for (let i = 0; i < segs; i++) {
         const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
         indices.push(a, b, c, b, d, c);
       }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+      return finalizeGeo(positions, colors, indices);
     }
 
-    // 9. Tropical Serrated Fern Frond
     function createFernFrondGeometry() {
       const positions = [], colors = [], indices = [];
-      const cBase = new THREE.Color(0x133d20);
-      const cMid = new THREE.Color(0x28803d);
-      const cTip = new THREE.Color(0x73c957);
-
+      const cBase = new THREE.Color(0x133d20), cMid = new THREE.Color(0x28803d), cTip = new THREE.Color(0x73c957);
       const segs = 8, len = 0.44;
       for (let i = 0; i <= segs; i++) {
-        const t = i / segs;
-        const y = Math.sin(t * Math.PI * 0.65) * 0.24;
-        const z = t * len;
-        const env = Math.sin(Math.pow(t, 0.7) * Math.PI);
-        const serration = i % 2 === 0 ? 1.0 : 0.58;
+        const t = i / segs, y = Math.sin(t * Math.PI * 0.65) * 0.24, z = t * len;
+        const env = Math.sin(Math.pow(t, 0.7) * Math.PI), serration = i % 2 === 0 ? 1.0 : 0.58;
         const w = 0.075 * env * serration + 0.004;
         const c = t < 0.5 ? cBase.clone().lerp(cMid, t * 2) : cMid.clone().lerp(cTip, (t - 0.5) * 2);
-        positions.push(-w, y + 0.02, z, w, y + 0.02, z);
-        colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+        positions.push(-w, y + 0.02, z, w, y + 0.02, z); colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
       }
       for (let i = 0; i < segs; i++) {
         const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
         indices.push(a, b, c, b, d, c);
       }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+      return finalizeGeo(positions, colors, indices);
     }
 
-    // 10. Petaled Flower Builder
     function createFlowerGeometry(petalCount, petalHex, centerHex, stemHeight, petalRadius, cupLift = 0.0, pointed = false) {
       const positions = [], colors = [], indices = [];
-      const stemCol = new THREE.Color(0x3f6b22);
-      const centerCol = new THREE.Color(centerHex);
-      const petalCol = new THREE.Color(petalHex);
-
-      const addQuad = (p0, p1, p2, p3, col) => {
-        const base = positions.length / 3;
-        [p0, p1, p2, p3].forEach(p => {
-          positions.push(p[0], p[1], p[2]);
-          colors.push(col.r, col.g, col.b);
-        });
-        indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
-      };
-
+      const stemCol = new THREE.Color(0x3f6b22), centerCol = new THREE.Color(centerHex), petalCol = new THREE.Color(petalHex);
       const sw = 0.0045;
-      addQuad([-sw, 0, 0], [sw, 0, 0], [sw, stemHeight, 0.015], [-sw, stemHeight, 0.015], stemCol);
-      addQuad([0, 0, -sw], [0, 0, sw], [0, stemHeight, 0.015 + sw], [0, stemHeight, 0.015 - sw], stemCol);
-
-      const cx = 0, cy = stemHeight + 0.003, cz = 0.015;
-      const cr = petalRadius * 0.34;
-      const cIdx = positions.length / 3;
-      positions.push(cx, cy + 0.006, cz);
-      colors.push(centerCol.r, centerCol.g, centerCol.b);
+      pushQuad(positions, colors, indices, [-sw, 0, 0], [sw, 0, 0], [sw, stemHeight, 0.015], [-sw, stemHeight, 0.015], stemCol);
+      pushQuad(positions, colors, indices, [0, 0, -sw], [0, 0, sw], [0, stemHeight, 0.015 + sw], [0, stemHeight, 0.015 - sw], stemCol);
+      const cx = 0, cy = stemHeight + 0.003, cz = 0.015, cr = petalRadius * 0.34, cIdx = positions.length / 3;
+      positions.push(cx, cy + 0.006, cz); colors.push(centerCol.r, centerCol.g, centerCol.b);
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
         positions.push(cx + Math.cos(a) * cr, cy, cz + Math.sin(a) * cr);
         colors.push(centerCol.r, centerCol.g, centerCol.b);
       }
-      for (let i = 0; i < 8; i++) {
-        indices.push(cIdx, cIdx + 1 + i, cIdx + 1 + ((i + 1) % 8));
-      }
-
+      for (let i = 0; i < 8; i++) indices.push(cIdx, cIdx + 1 + i, cIdx + 1 + ((i + 1) % 8));
       for (let i = 0; i < petalCount; i++) {
-        const a = (i / petalCount) * Math.PI * 2;
-        const cos = Math.cos(a), sin = Math.sin(a);
-        const px = -sin * (petalRadius * 0.24);
-        const pz = cos * (petalRadius * 0.24);
-        const innerR = cr * 0.85;
-        const outerR = petalRadius;
-
-        addQuad(
+        const a = (i / petalCount) * Math.PI * 2, cos = Math.cos(a), sin = Math.sin(a);
+        const px = -sin * (petalRadius * 0.24), pz = cos * (petalRadius * 0.24), innerR = cr * 0.85, outerR = petalRadius;
+        pushQuad(positions, colors, indices,
           [cx + cos * innerR - px * 0.55, cy, cz + sin * innerR - pz * 0.55],
           [cx + cos * innerR + px * 0.55, cy, cz + sin * innerR + pz * 0.55],
           [cx + cos * outerR + px * (pointed ? 0.15 : 1.0), cy + cupLift, cz + sin * outerR + pz * (pointed ? 0.15 : 1.0)],
@@ -767,38 +601,414 @@
           petalCol
         );
       }
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+      return finalizeGeo(positions, colors, indices);
     }
 
-    // 11. Organic Moss Cushion Tuft (Old Wall)
-    function createMossTuftGeometry() {
-      const geo = new THREE.IcosahedronGeometry(0.055, 2);
+    // =========================================================================
+    //  16 DISTINCT MOSS / LIVERWORT / BRYOPHYTE GEOMETRY BUILDERS
+    // =========================================================================
+
+    // 1. Thallose Liverwort ("Little Lips" - wavy bifurcated Y-lobes + central gemmae cup)
+    function createLiverwortLipsGeometry() {
+      const positions = [], colors = [], indices = [];
+      const baseCol = new THREE.Color(0x234d1c);
+      const lobeCol = new THREE.Color(0x5da339);
+      const lipCol = new THREE.Color(0x9be063); // curled upturned lip margin
+
+      const lobeAngles = [0, 2.1, 4.2, 1.05];
+      lobeAngles.forEach((ang, idx) => {
+        const cos = Math.cos(ang), sin = Math.sin(ang);
+        const px = -sin, pz = cos;
+        const len = 0.085 + (idx % 2) * 0.02;
+        const w1 = 0.022, w2 = 0.036;
+        // Inner flat thallus lobe
+        pushQuad(positions, colors, indices,
+          [-px * 0.008, 0.005, -pz * 0.008],
+          [px * 0.008, 0.005, pz * 0.008],
+          [cos * len * 0.65 + px * w1, 0.012, sin * len * 0.65 + pz * w1],
+          [cos * len * 0.65 - px * w1, 0.012, sin * len * 0.65 - pz * w1],
+          baseCol, lobeCol
+        );
+        // Bifurcated upturned "lip" margin at tip
+        pushQuad(positions, colors, indices,
+          [cos * len * 0.65 - px * w1, 0.012, sin * len * 0.65 - pz * w1],
+          [cos * len * 0.65 + px * w1, 0.012, sin * len * 0.65 + pz * w1],
+          [cos * len + px * w2, 0.034, sin * len + pz * w2],
+          [cos * len - px * w2, 0.034, sin * len - pz * w2],
+          lobeCol, lipCol
+        );
+      });
+      // Tiny central gemmae cup
+      const r = 0.014, h = 0.028;
+      for (let k = 0; k < 6; k++) {
+        const a1 = (k / 6) * Math.PI * 2, a2 = ((k + 1) / 6) * Math.PI * 2;
+        pushQuad(positions, colors, indices,
+          [Math.cos(a1) * r * 0.6, 0.008, Math.sin(a1) * r * 0.6],
+          [Math.cos(a2) * r * 0.6, 0.008, Math.sin(a2) * r * 0.6],
+          [Math.cos(a2) * r, h, Math.sin(a2) * r],
+          [Math.cos(a1) * r, h, Math.sin(a1) * r],
+          lobeCol, lipCol
+        );
+      }
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 2. Wall Screw-Moss (Tortula muralis: hoary cushion + tall red-orange spore setae & capsules)
+    function createWallScrewMossGeometry() {
+      const positions = [], colors = [], indices = [];
+      const padDark = new THREE.Color(0x2c4223), padTop = new THREE.Color(0x7c9963);
+      const setaCol = new THREE.Color(0xc94a1e), capCol = new THREE.Color(0x70260e);
+
+      // Low hoary cushion pad
+      const geo = new THREE.IcosahedronGeometry(0.048, 1);
       const pos = geo.attributes.position;
-      const colors = [];
-      const darkBase = new THREE.Color(0x1f3d16);
-      const brightTop = new THREE.Color(0x52802d);
+      for (let i = 0; i < geo.index.count; i += 3) {
+        const ia = geo.index.getX(i), ib = geo.index.getX(i + 1), ic = geo.index.getX(i + 2);
+        const base = positions.length / 3;
+        [ia, ib, ic].forEach(idx => {
+          const x = pos.getX(idx), y = Math.max(0, pos.getY(idx) * 0.55), z = pos.getZ(idx);
+          positions.push(x, y, z);
+          const c = padDark.clone().lerp(padTop, Math.min(1, y / 0.03));
+          colors.push(c.r, c.g, c.b);
+        });
+        indices.push(base, base + 1, base + 2);
+      }
+      // 3 tall reddish-orange spore stalks (setae) with tilted brown capsules
+      [[0.0, 0.0, 0.13], [0.02, -0.015, 0.11], [-0.018, 0.015, 0.10]].forEach(([ox, oz, h]) => {
+        pushQuad(positions, colors, indices,
+          [ox - 0.0025, 0.02, oz], [ox + 0.0025, 0.02, oz],
+          [ox + 0.008, h, oz + 0.006], [ox + 0.003, h, oz + 0.006],
+          setaCol
+        );
+        // Capsule at tip
+        pushQuad(positions, colors, indices,
+          [ox + 0.002, h, oz + 0.002], [ox + 0.010, h, oz + 0.002],
+          [ox + 0.016, h + 0.022, oz + 0.012], [ox + 0.006, h + 0.022, oz + 0.012],
+          capCol
+        );
+      });
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 3. Grey-Cushioned Grimmia (frosted silver-green pincushion dome + white hair-points)
+    function createGrimmiaCushionGeometry() {
+      const geo = new THREE.IcosahedronGeometry(0.056, 2);
+      const pos = geo.attributes.position;
+      const positions = [], colors = [], indices = [];
+      const darkBase = new THREE.Color(0x28382e), silverFrost = new THREE.Color(0xb8ccc2);
       for (let i = 0; i < pos.count; i++) {
         let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-        const n = 1 + 0.22 * Math.sin(x * 80) * Math.cos(z * 80);
-        x *= n; z *= n;
-        y = y > 0 ? y * 0.55 * n : y * 0.15;
-        pos.setXYZ(i, x, y, z);
-        const t = Math.max(0, Math.min(1, (y + 0.01) / 0.045));
-        const c = darkBase.clone().lerp(brightTop, t);
+        const bump = 1 + 0.15 * Math.sin(x * 110) * Math.cos(z * 110);
+        x *= bump; z *= bump; y = y > 0 ? y * 0.72 * bump : y * 0.1;
+        positions.push(x, y, z);
+        const c = darkBase.clone().lerp(silverFrost, Math.max(0, Math.min(1, y / 0.042)));
         colors.push(c.r, c.g, c.b);
       }
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.computeVertexNormals();
-      return geo;
+      for (let i = 0; i < geo.index.count; i++) indices.push(geo.index.getX(i));
+      // Add fine silver hair-points sticking out of cushion
+      const hairCol = new THREE.Color(0xe6f0ec);
+      for (let k = 0; k < 7; k++) {
+        const a = (k / 7) * Math.PI * 2;
+        const r = 0.032;
+        pushQuad(positions, colors, indices,
+          [Math.cos(a) * r - 0.002, 0.025, Math.sin(a) * r],
+          [Math.cos(a) * r + 0.002, 0.025, Math.sin(a) * r],
+          [Math.cos(a) * (r + 0.026) + 0.001, 0.058, Math.sin(a) * (r + 0.026)],
+          [Math.cos(a) * (r + 0.026) - 0.001, 0.058, Math.sin(a) * (r + 0.026)],
+          hairCol
+        );
+      }
+      return finalizeGeo(positions, colors, indices);
     }
 
-    // --- 16 Completely Distinct Cube Variants (4x4 Grid) ---
+    // 4. Silky Wall Feather-Moss (Homalothecium: creeping golden-green feathery fronds)
+    function createFeatherMossGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cStem = new THREE.Color(0x3c631c), cGold = new THREE.Color(0x9fc43b);
+      // 3 overlapping horizontal feathery sprays
+      [-0.55, 0.0, 0.55].forEach((rot) => {
+        const cos = Math.cos(rot), sin = Math.sin(rot);
+        for (let seg = 0; seg < 6; seg++) {
+          const d = 0.015 + seg * 0.018;
+          const span = 0.036 * (1 - seg / 7);
+          const y = 0.012 + seg * 0.003;
+          [-1, 1].forEach(side => {
+            const p0 = [cos * d, y, sin * d];
+            const p1 = [cos * (d + 0.012), y + 0.003, sin * (d + 0.012)];
+            const tip = [cos * (d + 0.024) - sin * side * span, y + 0.008, sin * (d + 0.024) + cos * side * span];
+            const base = positions.length / 3;
+            positions.push(...p0, ...p1, ...tip);
+            colors.push(cStem.r, cStem.g, cStem.b, cStem.r, cStem.g, cStem.b, cGold.r, cGold.g, cGold.b);
+            indices.push(base, base + 1, base + 2);
+          });
+        }
+      });
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 5. Haircap Star-Moss (Polytrichum: upright pine-like stalks with radial star whorls)
+    function createHaircapMossGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cStem = new THREE.Color(0x2d4a1b), cLeaf = new THREE.Color(0x45872b), cTip = new THREE.Color(0x88cc4b);
+      // 3 star-burst stalks per tuft
+      [[0, 0, 0.14], [0.025, 0.018, 0.11], [-0.022, -0.016, 0.12]].forEach(([ox, oz, h]) => {
+        pushQuad(positions, colors, indices, [ox - 0.004, 0, oz], [ox + 0.004, 0, oz], [ox + 0.003, h, oz], [ox - 0.003, h, oz], cStem);
+        // 3 tiers of 5 radial star needles
+        for (let tier = 0; tier < 3; tier++) {
+          const y0 = h * (0.35 + tier * 0.28);
+          const rad = 0.036 * (1 - tier * 0.12);
+          for (let k = 0; k < 5; k++) {
+            const a = (k / 5) * Math.PI * 2 + tier * 0.4;
+            const base = positions.length / 3;
+            positions.push(ox, y0, oz, ox + Math.cos(a + 0.2) * rad * 0.35, y0 + 0.01, oz + Math.sin(a + 0.2) * rad * 0.35, ox + Math.cos(a) * rad, y0 + 0.026, oz + Math.sin(a) * rad);
+            colors.push(cLeaf.r, cLeaf.g, cLeaf.b, cLeaf.r, cLeaf.g, cLeaf.b, cTip.r, cTip.g, cTip.b);
+            indices.push(base, base + 1, base + 2);
+          }
+        }
+      });
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 6. Sphagnum Peat Moss (crimson-olive stems + puffy star-shaped capitulum crowns)
+    function createSphagnumMossGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cStem = new THREE.Color(0x526328), cHead = new THREE.Color(0x9cb347), cRed = new THREE.Color(0xc44b4b);
+      [[0, 0, 0.09], [0.028, -0.01, 0.075], [-0.024, 0.02, 0.08]].forEach(([ox, oz, h]) => {
+        pushQuad(positions, colors, indices, [ox - 0.005, 0, oz], [ox + 0.005, 0, oz], [ox + 0.005, h, oz], [ox - 0.005, h, oz], cStem, cHead);
+        // 6-arm puffy star capitulum head at top
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          const tipCol = k % 2 === 0 ? cRed : cHead;
+          pushQuad(positions, colors, indices,
+            [ox - Math.sin(a) * 0.006, h, oz + Math.cos(a) * 0.006],
+            [ox + Math.sin(a) * 0.006, h, oz - Math.cos(a) * 0.006],
+            [ox + Math.cos(a) * 0.032 + Math.sin(a) * 0.009, h - 0.008, oz + Math.sin(a) * 0.032 - Math.cos(a) * 0.009],
+            [ox + Math.cos(a) * 0.032 - Math.sin(a) * 0.009, h - 0.008, oz + Math.sin(a) * 0.032 + Math.cos(a) * 0.009],
+            cHead, tipCol
+          );
+        }
+      });
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 7. Broom Fork-Moss / Mood Moss (Dicranum: lush emerald windblown swept-back curved tufts)
+    function createBroomMossGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cBase = new THREE.Color(0x163d1b), cTip = new THREE.Color(0x4fbf4b);
+      for (let i = 0; i < 6; i++) {
+        const ox = (i % 3 - 1) * 0.018, oz = (Math.floor(i / 3) - 0.5) * 0.022;
+        const h = 0.09 + (i % 2) * 0.025;
+        // All curved together in one windblown sweep (+Z)
+        pushQuad(positions, colors, indices,
+          [ox - 0.005, 0, oz], [ox + 0.005, 0, oz],
+          [ox + 0.004, h * 0.6, oz + 0.025], [ox - 0.004, h * 0.6, oz + 0.025],
+          cBase, cTip
+        );
+        const base = positions.length / 3;
+        positions.push(ox - 0.004, h * 0.6, oz + 0.025, ox + 0.004, h * 0.6, oz + 0.025, ox, h, oz + 0.068);
+        colors.push(cTip.r, cTip.g, cTip.b, cTip.r, cTip.g, cTip.b, cTip.r, cTip.g, cTip.b);
+        indices.push(base, base + 1, base + 2);
+      }
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 8. Delicate Fern Moss (Thuidium: lacy flat triangular miniature fern sprays)
+    function createDelicateFernMossGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cDark = new THREE.Color(0x1e4a21), cBright = new THREE.Color(0x6bd152);
+      [0, 2.1, 4.2].forEach((rot) => {
+        const cos = Math.cos(rot), sin = Math.sin(rot);
+        // Triangular pinnate frond tapering from wide base to fine tip
+        for (let row = 0; row < 4; row++) {
+          const d0 = 0.01 + row * 0.022, d1 = d0 + 0.020;
+          const w = 0.045 * (1 - row * 0.22);
+          const y = 0.012 + row * 0.006;
+          pushQuad(positions, colors, indices,
+            [cos * d0 - sin * w, y, sin * d0 + cos * w],
+            [cos * d0 + sin * w, y, sin * d0 - cos * w],
+            [cos * d1 + sin * (w * 0.35), y + 0.005, sin * d1 - cos * (w * 0.35)],
+            [cos * d1 - sin * (w * 0.35), y + 0.005, sin * d1 + cos * (w * 0.35)],
+            cDark, cBright
+          );
+        }
+      });
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 9. Ruffled Sheet / Carpet Moss (Hypnum: woven wavy green-gold overlapping ribbons)
+    function createSheetMossGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cDeep = new THREE.Color(0x28541b), cSheen = new THREE.Color(0x88bf43);
+      for (let r = 0; r < 4; r++) {
+        const a = (r / 4) * Math.PI + 0.2, cos = Math.cos(a), sin = Math.sin(a);
+        const px = -sin * 0.028, pz = cos * 0.028;
+        pushQuad(positions, colors, indices,
+          [-cos * 0.06 - px, 0.006, -sin * 0.06 - pz],
+          [-cos * 0.06 + px, 0.006, -sin * 0.06 + pz],
+          [cos * 0.06 + px, 0.022 + (r % 2) * 0.01, sin * 0.06 + pz],
+          [cos * 0.06 - px, 0.022 + (r % 2) * 0.01, sin * 0.06 - pz],
+          cDeep, cSheen
+        );
+      }
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 10. Hornwort Rosette (flat ruffled jade lobes + tall curved horn-like spore spikes)
+    function createHornwortGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cThallus = new THREE.Color(0x256942), cHorn = new THREE.Color(0xa6e36b);
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2;
+        const cos = Math.cos(a), sin = Math.sin(a), px = -sin * 0.022, pz = cos * 0.022;
+        pushQuad(positions, colors, indices,
+          [-px * 0.4, 0.005, -pz * 0.4], [px * 0.4, 0.005, pz * 0.4],
+          [cos * 0.065 + px, 0.022, sin * 0.065 + pz], [cos * 0.065 - px, 0.022, sin * 0.065 - pz],
+          cThallus
+        );
+      }
+      // 3 curved horn-like spore spikes rising from rosette
+      [[0, 0, 0.14], [0.018, 0.012, 0.12], [-0.015, -0.014, 0.11]].forEach(([ox, oz, h]) => {
+        const base = positions.length / 3;
+        positions.push(ox - 0.004, 0.01, oz, ox + 0.004, 0.01, oz, ox + 0.015, h, oz + 0.012);
+        colors.push(cThallus.r, cThallus.g, cThallus.b, cThallus.r, cThallus.g, cThallus.b, cHorn.r, cHorn.g, cHorn.b);
+        indices.push(base, base + 1, base + 2);
+      });
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 11. Umbrella Moss (Splachnum: mossy base + slender stalks with flared yellow-amber umbrella skirts)
+    function createUmbrellaMossGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cMoss = new THREE.Color(0x2d6124), cStalk = new THREE.Color(0x8c3c20), cUmb = new THREE.Color(0xf7c936);
+      pushQuad(positions, colors, indices, [-0.04, 0.01, -0.04], [0.04, 0.01, -0.04], [0.04, 0.016, 0.04], [-0.04, 0.016, 0.04], cMoss);
+      [[0, 0, 0.14], [0.022, -0.015, 0.11]].forEach(([ox, oz, h]) => {
+        pushQuad(positions, colors, indices, [ox - 0.003, 0.01, oz], [ox + 0.003, 0.01, oz], [ox + 0.002, h, oz], [ox - 0.002, h, oz], cStalk);
+        const topIdx = positions.length / 3;
+        positions.push(ox, h + 0.012, oz); colors.push(cUmb.r, cUmb.g, cUmb.b);
+        for (let k = 0; k < 7; k++) {
+          const a = (k / 7) * Math.PI * 2;
+          positions.push(ox + Math.cos(a) * 0.030, h - 0.008, oz + Math.sin(a) * 0.030);
+          colors.push(cUmb.r, cUmb.g, cUmb.b);
+        }
+        for (let k = 0; k < 7; k++) indices.push(topIdx, topIdx + 1 + k, topIdx + 1 + ((k + 1) % 7));
+      });
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 12. Reindeer Lichen Moss (Cladonia: pale silver-mint coral-like branching antlers)
+    function createReindeerLichenGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cBase = new THREE.Color(0x6e8579), cTip = new THREE.Color(0xd7ebe0);
+      const addBranch = (x0, y0, z0, x1, y1, z1, w, colA, colB) => {
+        pushQuad(positions, colors, indices, [x0 - w, y0, z0], [x0 + w, y0, z0], [x1 + w * 0.7, y1, z1], [x1 - w * 0.7, y1, z1], colA, colB);
+        pushQuad(positions, colors, indices, [x0, y0, z0 - w], [x0, y0, z0 + w], [x1, y1, z1 + w * 0.7], [x1, y1, z1 - w * 0.7], colA, colB);
+      };
+      for (let b = 0; b < 4; b++) {
+        const a = (b / 4) * Math.PI * 2 + 0.3;
+        const mx = Math.cos(a) * 0.025, mz = Math.sin(a) * 0.025;
+        addBranch(0, 0, 0, mx, 0.055, mz, 0.006, cBase, cTip);
+        addBranch(mx, 0.055, mz, mx + Math.cos(a + 0.6) * 0.028, 0.095, mz + Math.sin(a + 0.6) * 0.028, 0.004, cTip, cTip);
+        addBranch(mx, 0.055, mz, mx + Math.cos(a - 0.6) * 0.026, 0.090, mz + Math.sin(a - 0.6) * 0.026, 0.004, cTip, cTip);
+      }
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 13. Spanish Hanging Moss (draping pale sage curtain tendrils hanging down)
+    function createSpanishMossGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cTop = new THREE.Color(0x6d806a), cTip = new THREE.Color(0xc2cfc0);
+      for (let t = 0; t < 4; t++) {
+        const ox = (t - 1.5) * 0.016, oz = (t % 2 === 0 ? 1 : -1) * 0.012;
+        const len = 0.14 + (t % 2) * 0.05;
+        // Drapes out and hangs downward (-Y)
+        pushQuad(positions, colors, indices,
+          [ox - 0.005, 0.02, oz], [ox + 0.005, 0.02, oz],
+          [ox + 0.004, -len * 0.5, oz + 0.022], [ox - 0.004, -len * 0.5, oz + 0.022],
+          cTop, cTip
+        );
+        pushQuad(positions, colors, indices,
+          [ox - 0.004, -len * 0.5, oz + 0.022], [ox + 0.004, -len * 0.5, oz + 0.022],
+          [ox + 0.002, -len, oz + 0.012], [ox - 0.002, -len, oz + 0.012],
+          cTip
+        );
+      }
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 14. Goblin's Gold / Luminous Cave Moss (Schistostega: dark pad + glowing emerald-gold beads)
+    function createGoblinsGoldMossGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cPad = new THREE.Color(0x132b19), cGlow = new THREE.Color(0xb8ff3b);
+      pushQuad(positions, colors, indices, [-0.042, 0.005, -0.042], [0.042, 0.005, -0.042], [0.042, 0.015, 0.042], [-0.042, 0.015, 0.042], cPad);
+      [[0, 0.032, 0], [0.024, 0.026, 0.018], [-0.022, 0.028, -0.016], [0.016, 0.024, -0.024]].forEach(([bx, by, bz]) => {
+        const r = 0.013, top = positions.length / 3;
+        positions.push(bx, by + r, bz); colors.push(cGlow.r, cGlow.g, cGlow.b);
+        const bot = positions.length / 3;
+        positions.push(bx, by - r * 0.7, bz); colors.push(cPad.r, cPad.g, cPad.b);
+        const ring = positions.length / 3;
+        for (let k = 0; k < 5; k++) {
+          const a = (k / 5) * Math.PI * 2;
+          positions.push(bx + Math.cos(a) * r, by, bz + Math.sin(a) * r);
+          colors.push(cGlow.r, cGlow.g, cGlow.b);
+        }
+        for (let k = 0; k < 5; k++) {
+          const next = (k + 1) % 5;
+          indices.push(top, ring + k, ring + next, bot, ring + next, ring + k);
+        }
+      });
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 15. Crustose Cup Lichen ("Fire Lips" - dark slate crust + bright orange-red apothecia lip cups)
+    function createApotheciaLichenGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cCrust = new THREE.Color(0x363b40), cRim = new THREE.Color(0xff5a1f), cDisc = new THREE.Color(0xffb830);
+      // Irregular flat crust plate
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2;
+        pushQuad(positions, colors, indices,
+          [0, 0.004, 0], [Math.cos(a) * 0.055, 0.008, Math.sin(a) * 0.055],
+          [Math.cos(a + 0.7) * 0.052, 0.010, Math.sin(a + 0.7) * 0.052], [0, 0.004, 0],
+          cCrust
+        );
+      }
+      // 3 bright orange-red saucer/lip cups
+      [[0, 0.016, 0, 0.019], [0.024, 0.014, 0.018, 0.013], [-0.022, 0.014, -0.015, 0.014]].forEach(([cx, cy, cz, r]) => {
+        const center = positions.length / 3;
+        positions.push(cx, cy - 0.002, cz); colors.push(cDisc.r, cDisc.g, cDisc.b);
+        const rimStart = positions.length / 3;
+        for (let k = 0; k < 7; k++) {
+          const a = (k / 7) * Math.PI * 2;
+          positions.push(cx + Math.cos(a) * r, cy + 0.009, cz + Math.sin(a) * r);
+          colors.push(cRim.r, cRim.g, cRim.b);
+        }
+        for (let k = 0; k < 7; k++) indices.push(center, rimStart + k, rimStart + ((k + 1) % 7));
+      });
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 16. Aquatic Java Filament Moss (tangled spiky viridian creeping filaments)
+    function createJavaFilamentMossGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cDeep = new THREE.Color(0x0f3b26), cBright = new THREE.Color(0x28995a);
+      for (let f = 0; f < 5; f++) {
+        const a = (f / 5) * Math.PI * 2 + 0.15;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        const base = positions.length / 3;
+        positions.push(
+          -sin * 0.006, 0.005, cos * 0.006,
+          sin * 0.006, 0.005, -cos * 0.006,
+          cos * 0.075, 0.032 + (f % 2) * 0.02, sin * 0.075
+        );
+        colors.push(cDeep.r, cDeep.g, cDeep.b, cDeep.r, cDeep.g, cDeep.b, cBright.r, cBright.g, cBright.b);
+        indices.push(base, base + 1, base + 2);
+      }
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // =========================================================================
+    //  16 CUBE VARIANTS (EACH WITH ITS OWN UNIQUE GRASS + UNIQUE MOSS!)
+    // =========================================================================
     function gridPos(id) {
       const col = id % 4;
       const row = Math.floor(id / 4);
@@ -807,132 +1017,168 @@
 
     const cubeVariants = [
       {
-        id: 0, short: '1. Meadow', name: '1. Classic Meadow', sub: 'Grass + Daisies & Buttercups', accent: '#74b83b',
-        soilColor: 0x26291c, cubeTint: 0x90969c, grassCount: 1800, accentCount: 240, flower1Count: 90, flower2Count: 80,
+        id: 0,
+        grassShort: '1. Meadow', grassName: '1. Classic Meadow', grassSub: 'Grass + Daisies & Buttercups', grassAccent: '#74b83b',
+        mossShort: '1. Liverwort', mossName: '1. Thallose Liverwort', mossSub: '"Little Lips" Lobes & Cups', mossAccent: '#9be063',
+        soilColor: 0x26291c, cubeTint: 0x8f959b, grassCount: 1800, accentCount: 240, flower1Count: 90, flower2Count: 80,
         grassGeo: createBladeGeometry({ height: 0.36, baseWidth: 0.022, bend: 0.11, rootHex: 0x284718, midHex: 0x5a8c2a, tipHex: 0xa6bd46 }),
         accentGeo: createPlumeGeometry({ height: 0.52, stalkHex: 0x6c8738, baseHex: 0x9db54a, tipHex: 0xd9cb7a, startT: 0.62, maxW: 0.012, bend: 0.11, segs: 5 }),
         flower1Geo: createFlowerGeometry(9, 0xf7f5ec, 0xe8b923, 0.25, 0.036, 0.002),
         flower2Geo: createFlowerGeometry(5, 0xf5c418, 0xc78908, 0.21, 0.028, 0.009),
-        sway: 0.08
+        mossGeo: createLiverwortLipsGeometry(), mossCount: 680, sway: 0.08
       },
       {
-        id: 1, short: '2. Pampas', name: '2. Crimson Pampas', sub: 'Autumn Reeds & Plumes', accent: '#e06a3b',
+        id: 1,
+        grassShort: '2. Pampas', grassName: '2. Crimson Pampas', grassSub: 'Autumn Reeds & Plumes', grassAccent: '#e06a3b',
+        mossShort: '2. Screw-Moss', mossName: '2. Wall Screw-Moss', mossSub: 'Hoary Pads & Red Spore Stalks', mossAccent: '#d96b3b',
         soilColor: 0x3b261c, cubeTint: 0x8c8580, grassCount: 1650, accentCount: 240, flower1Count: 0, flower2Count: 0,
         grassGeo: createBladeGeometry({ height: 0.44, baseWidth: 0.020, bend: 0.17, rootHex: 0x421a14, midHex: 0xa33f24, tipHex: 0xe3843b }),
         accentGeo: createPlumeGeometry({ height: 0.64, stalkHex: 0x7a4b2a, baseHex: 0xd98f6c, tipHex: 0xf7e6d0, startT: 0.42, maxW: 0.042, bend: 0.18 }),
-        sway: 0.12
+        mossGeo: createWallScrewMossGeometry(), mossCount: 650, sway: 0.12
       },
       {
-        id: 2, short: '3. Arctic', name: '3. Arctic Fescue', sub: 'Frost Tufts & Ice Stars', accent: '#7ad4f0',
+        id: 2,
+        grassShort: '3. Arctic', grassName: '3. Arctic Fescue', grassSub: 'Frost Tufts & Ice Stars', grassAccent: '#7ad4f0',
+        mossShort: '3. Grimmia', mossName: '3. Grey Grimmia', mossSub: 'Frosted Domes & Silver Hairs', mossAccent: '#b8d9cc',
         soilColor: 0x232d36, cubeTint: 0x8e9aa6, grassCount: 1150, accentCount: 0, flower1Count: 100, flower2Count: 0,
         grassGeo: createRosetteTuftGeometry({ spikes: 5, height: 0.24, spread: 0.17, width: 0.006, baseHex: 0x284e66, midHex: 0x639cb8, tipHex: 0xdcf5ff }),
         flower1Geo: createFlowerGeometry(6, 0xdaf6ff, 0x72c5e8, 0.18, 0.032, 0.004, true),
-        sway: 0.04
+        mossGeo: createGrimmiaCushionGeometry(), mossCount: 650, sway: 0.04
       },
       {
-        id: 3, short: '4. Biolume', name: '4. Alien Biolume', sub: 'Spiral Tendrils & Spores', accent: '#2effb9',
+        id: 3,
+        grassShort: '4. Biolume', grassName: '4. Alien Biolume', grassSub: 'Spiral Tendrils & Spores', grassAccent: '#2effb9',
+        mossShort: '4. Feather', mossName: '4. Silky Feather-Moss', mossSub: 'Glossy Golden Creeping Sprays', mossAccent: '#b0cf46',
         soilColor: 0x181326, cubeTint: 0x626675, grassCount: 1550, accentCount: 200, flower1Count: 0, flower2Count: 0,
         grassGeo: createBladeGeometry({ height: 0.40, baseWidth: 0.024, bend: 0.09, twist: 2.2, sWave: 0.045, rootHex: 0x0b2c36, midHex: 0x158f7c, tipHex: 0x3dffbe, segs: 6 }),
         accentGeo: createGlowingStalkGeometry({ height: 0.34, stalkHex: 0x2d184a, tipHex: 0x52ffdf, altHex: 0xff4fd8 }),
-        emissiveAccent: true, sway: 0.10
+        emissiveAccent: true,
+        mossGeo: createFeatherMossGeometry(), mossCount: 720, sway: 0.10
       },
       {
-        id: 4, short: '5. Wheat', name: '5. Golden Wheat', sub: 'Drooping Grain & Poppies', accent: '#f2c144',
+        id: 4,
+        grassShort: '5. Wheat', grassName: '5. Golden Wheat', grassSub: 'Drooping Grain & Poppies', grassAccent: '#f2c144',
+        mossShort: '5. Haircap', mossName: '5. Haircap Star-Moss', mossSub: 'Upright Miniature Pine Stalks', mossAccent: '#7ec449',
         soilColor: 0x3d301d, cubeTint: 0x999286, grassCount: 1450, accentCount: 300, flower1Count: 95, flower2Count: 0,
         grassGeo: createBladeGeometry({ height: 0.34, baseWidth: 0.020, bend: 0.14, rootHex: 0x5c471b, midHex: 0xc4952b, tipHex: 0xf5d66b }),
         accentGeo: createWheatEarGeometry(),
         flower1Geo: createFlowerGeometry(4, 0xd91e2a, 0x151515, 0.28, 0.044, 0.014),
-        sway: 0.10
+        mossGeo: createHaircapMossGeometry(), mossCount: 620, sway: 0.10
       },
       {
-        id: 5, short: '6. Fern', name: '6. Tropical Fern', sub: 'Broad Fronds & Lavender', accent: '#9d6cff',
+        id: 5,
+        grassShort: '6. Fern', grassName: '6. Tropical Fern', grassSub: 'Broad Fronds & Lavender', grassAccent: '#9d6cff',
+        mossShort: '6. Sphagnum', mossName: '6. Sphagnum Peat', mossSub: 'Spongy Star-Head Capitula', mossAccent: '#b87654',
         soilColor: 0x1b2416, cubeTint: 0x7e877d, grassCount: 900, accentCount: 220, flower1Count: 0, flower2Count: 0,
         grassGeo: createFernFrondGeometry(),
         accentGeo: createPlumeGeometry({ height: 0.46, stalkHex: 0x476b4a, baseHex: 0x6d3cc2, tipHex: 0xc299ff, startT: 0.55, maxW: 0.024, bend: 0.04, segs: 6 }),
-        sway: 0.07
+        mossGeo: createSphagnumMossGeometry(), mossCount: 620, sway: 0.07
       },
       {
-        id: 6, short: '7. Muhly', name: '7. Sakura Pink Muhly', sub: 'Airy Rose Plumes & Petals', accent: '#ff8ec7',
+        id: 6,
+        grassShort: '7. Muhly', grassName: '7. Sakura Pink Muhly', grassSub: 'Airy Rose Plumes & Petals', grassAccent: '#ff8ec7',
+        mossShort: '7. Broom', mossName: '7. Broom Mood-Moss', mossSub: 'Windblown Emerald Silky Tufts', mossAccent: '#52c24e',
         soilColor: 0x2d2428, cubeTint: 0x968c92, grassCount: 1600, accentCount: 280, flower1Count: 95, flower2Count: 0,
         grassGeo: createBladeGeometry({ height: 0.35, baseWidth: 0.016, bend: 0.14, rootHex: 0x3b4d2b, midHex: 0x73855c, tipHex: 0xf2a7cc }),
         accentGeo: createPlumeGeometry({ height: 0.52, stalkHex: 0x5c6e46, baseHex: 0xe667a8, tipHex: 0xffcce6, startT: 0.35, maxW: 0.045, bend: 0.16 }),
         flower1Geo: createFlowerGeometry(5, 0xffb3d9, 0xf24b92, 0.22, 0.032, 0.005),
-        sway: 0.11
+        mossGeo: createBroomMossGeometry(), mossCount: 640, sway: 0.11
       },
       {
-        id: 7, short: '8. Bamboo', name: '8. Bamboo Grove', sub: 'Jointed Culms & Lance Leaves', accent: '#80cc47',
+        id: 7,
+        grassShort: '8. Bamboo', grassName: '8. Bamboo Grove', grassSub: 'Jointed Culms & Lance Leaves', grassAccent: '#80cc47',
+        mossShort: '8. Fern-Moss', mossName: '8. Delicate Fern-Moss', mossSub: 'Lacy Flat Triangular Sprays', mossAccent: '#6bd152',
         soilColor: 0x262418, cubeTint: 0x828a7b, grassCount: 1200, accentCount: 230, flower1Count: 0, flower2Count: 0,
         grassGeo: createBladeGeometry({ height: 0.28, baseWidth: 0.026, bend: 0.10, rootHex: 0x254a18, midHex: 0x4f8c2a, tipHex: 0x8ecc47 }),
         accentGeo: createBambooShootGeometry(),
-        sway: 0.05
+        mossGeo: createDelicateFernMossGeometry(), mossCount: 700, sway: 0.05
       },
       {
-        id: 8, short: '9. Agave', name: '9. Desert Agave', sub: 'Succulent Spikes & Marigolds', accent: '#f28b30',
+        id: 8,
+        grassShort: '9. Agave', grassName: '9. Desert Agave', grassSub: 'Succulent Spikes & Marigolds', grassAccent: '#f28b30',
+        mossShort: '9. Sheet', mossName: '9. Ruffled Sheet-Moss', mossSub: 'Woven Wavy Carpet Ribbons', mossAccent: '#88bf43',
         soilColor: 0x4f3a24, cubeTint: 0xa6947e, grassCount: 850, accentCount: 0, flower1Count: 95, flower2Count: 0,
         grassGeo: createRosetteTuftGeometry({ spikes: 6, height: 0.22, spread: 0.21, width: 0.015, baseHex: 0x325242, midHex: 0x59856d, tipHex: 0xa9bfa3 }),
         flower1Geo: createFlowerGeometry(10, 0xf77f1e, 0x5e2208, 0.22, 0.034, 0.008),
-        sway: 0.03
+        mossGeo: createSheetMossGeometry(), mossCount: 700, sway: 0.03
       },
       {
-        id: 9, short: '10. Cattail', name: '10. Marsh Cattail', sub: 'Pond Reeds & Velvet Spikes', accent: '#9e6844',
+        id: 9,
+        grassShort: '10. Cattail', grassName: '10. Marsh Cattail', grassSub: 'Pond Reeds & Velvet Spikes', grassAccent: '#9e6844',
+        mossShort: '10. Hornwort', mossName: '10. Hornwort Rosette', mossSub: 'Jade Lobes & Curved Horn Spikes', mossAccent: '#8be063',
         soilColor: 0x1d261c, cubeTint: 0x767d75, grassCount: 1400, accentCount: 170, flower1Count: 0, flower2Count: 0,
         grassGeo: createBladeGeometry({ height: 0.48, baseWidth: 0.028, bend: 0.09, rootHex: 0x1e401b, midHex: 0x44752c, tipHex: 0x7ca644 }),
         accentGeo: createCattailGeometry(),
-        sway: 0.06
+        mossGeo: createHornwortGeometry(), mossCount: 640, sway: 0.06
       },
       {
-        id: 10, short: '11. Fountain', name: '11. Purple Fountain', sub: 'Burgundy Blades & Foxtails', accent: '#c95bd6',
+        id: 10,
+        grassShort: '11. Fountain', grassName: '11. Purple Fountain', grassSub: 'Burgundy Blades & Foxtails', grassAccent: '#c95bd6',
+        mossShort: '11. Umbrella', mossName: '11. Umbrella Moss', mossSub: 'Stalks with Yellow Umbrella Skirts', mossAccent: '#f7c936',
         soilColor: 0x2b1e28, cubeTint: 0x827680, grassCount: 1650, accentCount: 250, flower1Count: 0, flower2Count: 0,
         grassGeo: createBladeGeometry({ height: 0.42, baseWidth: 0.021, bend: 0.18, rootHex: 0x2e1226, midHex: 0x7a265a, tipHex: 0xc2488e }),
         accentGeo: createPlumeGeometry({ height: 0.56, stalkHex: 0x5e1e47, baseHex: 0x993680, tipHex: 0xf0aee3, startT: 0.48, maxW: 0.032, bend: 0.17 }),
-        sway: 0.11
+        mossGeo: createUmbrellaMossGeometry(), mossCount: 620, sway: 0.11
       },
       {
-        id: 11, short: '12. Clover', name: '12. Clover & Shamrock', sub: '3-Leaf Carpet & Pink Blooms', accent: '#5bd455',
+        id: 11,
+        grassShort: '12. Clover', grassName: '12. Clover & Shamrock', grassSub: '3-Leaf Carpet & Pink Blooms', grassAccent: '#5bd455',
+        mossShort: '12. Reindeer', mossName: '12. Reindeer Lichen', mossSub: 'Silver-Mint Branching Antlers', mossAccent: '#b8e0cb',
         soilColor: 0x222918, cubeTint: 0x858f80, grassCount: 1450, accentCount: 0, flower1Count: 120, flower2Count: 0,
         grassGeo: createCloverLeafGeometry(),
         flower1Geo: createFlowerGeometry(10, 0xf279b8, 0xffe6f2, 0.17, 0.026, 0.010),
-        sway: 0.04
+        mossGeo: createReindeerLichenGeometry(), mossCount: 620, sway: 0.04
       },
       {
-        id: 12, short: '13. Savanna', name: '13. Savanna Dry', sub: 'Sun-Bleached Straw & Rye', accent: '#d9b56c',
+        id: 12,
+        grassShort: '13. Savanna', grassName: '13. Savanna Dry', grassSub: 'Sun-Bleached Straw & Rye', grassAccent: '#d9b56c',
+        mossShort: '13. Spanish', mossName: '13. Spanish Hanging Moss', mossSub: 'Sage-Grey Draping Edge Curtains', mossAccent: '#b2c4af',
         soilColor: 0x453520, cubeTint: 0x9e907a, grassCount: 1700, accentCount: 250, flower1Count: 0, flower2Count: 0,
         grassGeo: createBladeGeometry({ height: 0.45, baseWidth: 0.019, bend: 0.16, rootHex: 0x5e4a23, midHex: 0xb8964d, tipHex: 0xebd49b }),
         accentGeo: createWheatEarGeometry(0x876b32, 0xd4b672, 0xf5e5bc),
-        sway: 0.12
+        mossGeo: createSpanishMossGeometry(), mossCount: 650, edgeDrape: true, sway: 0.12
       },
       {
-        id: 13, short: '14. Ember', name: '14. Volcanic Ember', sub: 'Charred Blades & Fire Sparks', accent: '#ff5c2b',
+        id: 13,
+        grassShort: '14. Ember', grassName: '14. Volcanic Ember', grassSub: 'Charred Blades & Fire Sparks', grassAccent: '#ff5c2b',
+        mossShort: '14. GoblinGold', mossName: '14. Goblin\'s Gold', mossSub: 'Luminous Cave Gold-Green Beads', mossAccent: '#b8ff3b',
         soilColor: 0x171212, cubeTint: 0x454242, grassCount: 1500, accentCount: 200, flower1Count: 0, flower2Count: 0,
         grassGeo: createBladeGeometry({ height: 0.36, baseWidth: 0.022, bend: 0.12, rootHex: 0x171414, midHex: 0x3b221a, tipHex: 0xff5917 }),
         accentGeo: createGlowingStalkGeometry({ height: 0.36, stalkHex: 0x261a18, tipHex: 0xffb32b, altHex: 0xff3014 }),
-        emissiveAccent: true, sway: 0.09
+        emissiveAccent: true, emissiveMoss: true,
+        mossGeo: createGoblinsGoldMossGeometry(), mossCount: 660, sway: 0.09
       },
       {
-        id: 14, short: '15. Synth', name: '15. Synthwave Turf', sub: 'Cyber Indigo & Neon Prisms', accent: '#00f0ff',
+        id: 14,
+        grassShort: '15. Synth', grassName: '15. Synthwave Turf', grassSub: 'Cyber Indigo & Neon Prisms', grassAccent: '#00f0ff',
+        mossShort: '15. Fire Lips', mossName: '15. Crustose Fire-Lips', mossSub: 'Slate Crust & Orange Cup Lips', mossAccent: '#ff6d2b',
         soilColor: 0x121024, cubeTint: 0x4f4d66, grassCount: 1500, accentCount: 200, flower1Count: 0, flower2Count: 0,
         grassGeo: createBladeGeometry({ height: 0.38, baseWidth: 0.021, bend: 0.08, rootHex: 0x1e1142, midHex: 0x6224b8, tipHex: 0x00f0ff }),
         accentGeo: createGlowingStalkGeometry({ height: 0.35, stalkHex: 0x2b1252, tipHex: 0x00f0ff, altHex: 0xff2bd6, prism: true }),
-        emissiveAccent: true, sway: 0.07
+        emissiveAccent: true,
+        mossGeo: createApotheciaLichenGeometry(), mossCount: 680, sway: 0.07
       },
       {
-        id: 15, short: '16. Heather', name: '16. Heather Moor', sub: 'Copper Sedge & Wild Heather', accent: '#b854ff',
+        id: 15,
+        grassShort: '16. Heather', grassName: '16. Heather Moor', grassSub: 'Copper Sedge & Wild Heather', grassAccent: '#b854ff',
+        mossShort: '16. Java Moss', mossName: '16. Aquatic Java Moss', mossSub: 'Spiky Viridian Tangled Filaments', mossAccent: '#36b56f',
         soilColor: 0x29201c, cubeTint: 0x807975, grassCount: 1550, accentCount: 280, flower1Count: 0, flower2Count: 0,
         grassGeo: createBladeGeometry({ height: 0.32, baseWidth: 0.018, bend: 0.14, rootHex: 0x3d2a1b, midHex: 0x8a5229, tipHex: 0xc97b3e }),
         accentGeo: createPlumeGeometry({ height: 0.44, stalkHex: 0x4a382b, baseHex: 0x8a2be2, tipHex: 0xeba6ff, startT: 0.38, maxW: 0.028, bend: 0.07, segs: 6 }),
-        sway: 0.08
+        mossGeo: createJavaFilamentMossGeometry(), mossCount: 700, sway: 0.08
       }
     ].map(v => ({ ...v, pos: gridPos(v.id) }));
 
-    // Populate N-Panel 16-Variant Buttons
+    // Build N-Panel 16-Button Grid
     const btnList = document.getElementById('variant-buttons');
+    const variantBtnEls = [];
     cubeVariants.forEach((v) => {
       const btn = document.createElement('button');
       btn.id = `btn-c${v.id}`;
       btn.className = 'variant-btn';
       btn.onclick = () => window.focusCube(v.id);
-      btn.innerHTML = `<span class="swatch" style="background:${v.accent}"></span>${v.short}`;
       btnList.appendChild(btn);
+      variantBtnEls.push(btn);
     });
 
     // --- Shared Materials ---
@@ -946,9 +1192,11 @@
       vertexColors: true, roughness: 0.52, side: THREE.DoubleSide
     });
     const mossMat = new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 0.92, metalness: 0.0
+      vertexColors: true, roughness: 0.85, metalness: 0.0, side: THREE.DoubleSide
     });
-    const mossGeo = createMossTuftGeometry();
+    const glowMossMat = new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: 0.4, emissive: new THREE.Color(0x2b4510), emissiveIntensity: 0.85, side: THREE.DoubleSide
+    });
 
     function hash2(x, z) {
       return Math.sin(x * 2.7 + Math.cos(z * 2.3)) * Math.cos(z * 2.9 - Math.sin(x * 1.9));
@@ -981,21 +1229,21 @@
       soil.receiveShadow = true;
       group.add(soil);
 
-      const label = createLabelSprite(v.name, v.sub, v.accent);
-      label.position.set(0, -0.82, 1.28);
-      group.add(label);
+      const plaque = createDynamicPlaque();
+      plaque.mesh.position.set(0, -0.82, 1.28);
+      group.add(plaque.mesh);
 
       const makeTopScatter = (count, isMoss = false) => {
         const arr = [];
         for (let i = 0; i < count; i++) {
           let x, y = 1.0, z, threshold;
-          if (isMoss && Math.random() < 0.52) {
+          if (isMoss && (v.edgeDrape || Math.random() < 0.56)) {
             const side = Math.floor(Math.random() * 4);
             const t = (Math.random() - 0.5) * 1.96;
-            const inset = 0.78 + Math.random() * 0.22;
+            const inset = v.edgeDrape ? (0.94 + Math.random() * 0.07) : (0.76 + Math.random() * 0.24);
             x = side === 0 ? inset : side === 1 ? -inset : t;
             z = side === 2 ? inset : side === 3 ? -inset : t;
-            y = 1.0 - (Math.random() < 0.35 ? Math.random() * 0.22 : 0);
+            y = 1.0 - (Math.random() < 0.45 ? Math.random() * 0.28 : 0);
             threshold = Math.random() * 0.38;
           } else {
             x = (Math.random() - 0.5) * 1.94;
@@ -1007,9 +1255,9 @@
           arr.push({
             pos: new THREE.Vector3(x, y, z),
             threshold,
-            scale: 0.62 + Math.random() * 0.85,
-            tiltX: (Math.random() - 0.5) * 0.32,
-            tiltZ: (Math.random() - 0.5) * 0.32,
+            scale: isMoss ? (0.85 + Math.random() * 0.75) : (0.62 + Math.random() * 0.85),
+            tiltX: isMoss ? (Math.random() - 0.5) * 0.14 : (Math.random() - 0.5) * 0.32,
+            tiltZ: isMoss ? (Math.random() - 0.5) * 0.14 : (Math.random() - 0.5) * 0.32,
             rotY: Math.random() * Math.PI * 2,
             color: new THREE.Color(tone, tone * 1.02, tone * 0.94),
             phase: x * 1.7 + z * 1.4 + v.id
@@ -1050,9 +1298,8 @@
         group.add(f2Mesh);
       }
 
-      const MOSS_COUNT = 550;
-      const mossData = makeTopScatter(MOSS_COUNT, true);
-      const mossMesh = new THREE.InstancedMesh(mossGeo, mossMat, MOSS_COUNT);
+      const mossData = makeTopScatter(v.mossCount, true);
+      const mossMesh = new THREE.InstancedMesh(v.mossGeo, v.emissiveMoss ? glowMossMat : mossMat, v.mossCount);
       mossMesh.castShadow = true;
       mossMesh.receiveShadow = true;
       mossData.forEach((d, i) => mossMesh.setColorAt(i, d.color));
@@ -1064,6 +1311,7 @@
         group,
         outlineMat,
         soilMat,
+        plaque,
         grassMesh, grassData,
         accentMesh, accentData,
         f1Mesh, f1Data,
@@ -1072,18 +1320,54 @@
       });
     });
 
-    // --- State & Update Loop ---
+    // --- State & UI Sync ---
     let focusedId = -1;
-    let layerMode = 'GRASS';
+    let layerMode = 'MOSS'; // Start in 16-Moss showcase so all 16 moss species are immediately visible
     let growth = 0.92;
     let playing = false;
     let vDialActive = false;
     let mossDirty = true;
     const dummy = new THREE.Object3D();
 
+    function refreshLabels() {
+      cubeGroups.forEach((cg) => {
+        const v = cg.variant;
+        const isMoss = layerMode === 'MOSS';
+        const title = isMoss ? v.mossName : v.grassName;
+        const sub = isMoss ? v.mossSub : v.grassSub;
+        const accent = isMoss ? v.mossAccent : v.grassAccent;
+        drawPlaqueTexture(cg.plaque.canvas, title, sub, accent);
+        cg.plaque.tex.needsUpdate = true;
+
+        const btn = variantBtnEls[v.id];
+        const shortLabel = isMoss ? v.mossShort : v.grassShort;
+        btn.innerHTML = `<span class="swatch" style="background:${accent}"></span>${shortLabel}`;
+      });
+      updateOverlayText();
+    }
+
+    function updateOverlayText() {
+      const isMoss = layerMode === 'MOSS';
+      if (focusedId === -1) {
+        document.getElementById('overlay-obj').textContent = isMoss
+          ? '(16) Cubes · All 16 Unique Moss & Bryophyte Types'
+          : '(16) Cubes · All 16 WildGrass Variants';
+        document.getElementById('variant-desc').innerHTML = isMoss
+          ? '<b>16 Unique Moss &amp; Bryophyte Types:</b><br/>Liverwort "Little Lips", Wall Screw-Moss, Grey Grimmia, Feather Moss, Haircap Stars, Sphagnum, Broom Mood-Moss, Hornworts, Umbrella Moss, Reindeer Lichen, Spanish Moss &amp; more.'
+          : '<b>All 16 Grass Variants Active:</b><br/>Click any Cube in the 3D viewport or pick from the list above to inspect its custom blades, stalks &amp; blooms up close.';
+      } else {
+        const v = cubeVariants[focusedId];
+        const name = isMoss ? v.mossName : v.grassName;
+        const sub = isMoss ? v.mossSub : v.grassSub;
+        document.getElementById('overlay-obj').textContent = `(1) ${name} · ${sub}`;
+        document.getElementById('variant-desc').innerHTML =
+          `<b>${name}:</b> ${sub}.<br/>Switch Layer Mode above to see <b>${isMoss ? v.grassName : v.mossName}</b> on this same Cube.`;
+      }
+    }
+
     function updateAllCubes(timeSec = 0) {
-      const grassFactor = layerMode === 'GRASS' ? growth : growth * 0.14;
-      const mossFactor = layerMode === 'MOSS' ? growth : growth * 0.12;
+      const grassFactor = layerMode === 'GRASS' ? growth : growth * 0.08;
+      const mossFactor = layerMode === 'MOSS' ? growth : growth * 0.14;
 
       cubeGroups.forEach((cg) => {
         cg.soilMat.opacity = Math.min(0.68, growth * 0.72);
@@ -1094,7 +1378,7 @@
           for (let i = 0; i < arr.length; i++) {
             const d = arr[i];
             const s = factor > d.threshold ? d.scale * Math.min(1, (factor - d.threshold) * 3.3) : 0;
-            const sway = s > 0 ? Math.sin(timeSec * 1.9 + d.phase) * swayAmp : 0;
+            const sway = (s > 0 && swayAmp > 0) ? Math.sin(timeSec * 1.9 + d.phase) * swayAmp : 0;
             dummy.position.copy(d.pos);
             dummy.rotation.set(d.tiltX + sway, d.rotY, d.tiltZ + sway * 0.6);
             dummy.scale.setScalar(s);
@@ -1126,29 +1410,24 @@
       for (let i = 0; i < cubeVariants.length; i++) {
         document.getElementById(`btn-c${i}`).classList.toggle('active-orange', id === i);
       }
-
       if (id === -1) {
         camAnim = { targetPos: defaultCamPos.clone(), targetLook: defaultTarget.clone() };
-        document.getElementById('overlay-obj').textContent = '(16) Cubes · All 16 WildGrass Variants';
-        document.getElementById('variant-desc').innerHTML =
-          '<b>All 16 Variants Active:</b><br/>Click any Cube in the 3D viewport or pick from the list above to inspect its custom blades, stalks &amp; blooms up close.';
       } else {
         const v = cubeVariants[id];
         camAnim = {
-          targetPos: new THREE.Vector3(v.pos.x + 2.3, 2.55, v.pos.z + 2.9),
-          targetLook: new THREE.Vector3(v.pos.x, 0.75, v.pos.z)
+          targetPos: new THREE.Vector3(v.pos.x + 2.1, 2.35, v.pos.z + 2.65),
+          targetLook: new THREE.Vector3(v.pos.x, 0.78, v.pos.z)
         };
-        document.getElementById('overlay-obj').textContent = `(1) ${v.name} · ${v.sub}`;
-        document.getElementById('variant-desc').innerHTML =
-          `<b>${v.name}:</b> ${v.sub}.<br/>Click <b>Show All 16 Cubes</b> to zoom back out.`;
       }
+      updateOverlayText();
     };
 
     window.setLayerMode = (m) => {
       layerMode = m;
       mossDirty = true;
-      document.getElementById('btn-mode-grass').classList.toggle('active', m === 'GRASS');
       document.getElementById('btn-mode-moss').classList.toggle('active', m === 'MOSS');
+      document.getElementById('btn-mode-grass').classList.toggle('active', m === 'GRASS');
+      refreshLabels();
       updateAllCubes(performance.now() * 0.001);
     };
 
@@ -1169,7 +1448,6 @@
       updateAllCubes(performance.now() * 0.001);
     });
 
-    // Click any Cube in 3D viewport to zoom in
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downPos = { x: 0, y: 0 };
@@ -1180,9 +1458,7 @@
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(clickableMeshes);
-      if (hits.length > 0) {
-        window.focusCube(hits[0].object.userData.variantId);
-      }
+      if (hits.length > 0) window.focusCube(hits[0].object.userData.variantId);
     });
 
     window.addEventListener('keydown', (e) => {
@@ -1208,6 +1484,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    refreshLabels();
     updateAllCubes(0);
 
     let last = performance.now();
