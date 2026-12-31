@@ -29,5 +29,21 @@
 
 ---
 
-## 3. Interactive 3D Showcase
-All **12 trees** (keeping your favorite **Coconut Palm** & **Alpine Pine** plus **10 Aamby Valley / Sahyadri trees**) are built with multi-part trunks, aerial roots/fruits/blossoms, and structured frond/rosette geometries in **[trees.html](file:///c:/Users/Mayur/OneDrive/Desktop/Com/Antigravity/trees.html)**.
+## 3. Additional 10 Distinct Trees Added (Total 22 Species)
+| # | Tree | Botanical Name | Key 3D Silhouette & Features |
+|---|---|---|---|
+| **13** | **Traveler's Palm** | *Ravenala madagascariensis* | Giant 2D peacock fan of split tropical paddle leaves. |
+| **14** | **Amaltas (Golden Shower)** | *Cassia fistula* | Native Maharashtra summer tree with cascading golden-yellow flower racemes. |
+| **15** | **Silver Oak** | *Grevillea robusta* | Tall Sahyadri plantation tree with silver-backed feathery fronds & orange flower spikes. |
+| **16** | **Native Jackfruit (Kathal)** | *Artocarpus heterophyllus* | Western Ghats evergreen with large spiky fruits growing directly off the trunk. |
+| **17** | **Italian Cypress** | *Cupressus sempervirens* | Narrow vertical villa column silhouette of tight dark-emerald sprays. |
+| **18** | **Araucaria Star Pine** | *Araucaria heterophylla* | Symmetrical tiered horizontal star-spoke branches up a straight trunk. |
+| **19** | **Banana Plant Clump** | *Musa* spp. | Thick layered green pseudostems, huge arching split leaves, & hanging banana bunch. |
+| **20** | **Bougainvillea Tree** | *Bougainvillea* spp. | Twisted woody trunk topped with dense magenta-pink papery bract clouds. |
+| **21** | **Native Neem Tree** | *Azadirachta indica* | Rugged dark-barked canopy of airy serrated compound leaf sprays. |
+| **22** | **Wild Date Palm** | *Phoenix sylvestris* | Native Maharashtra rough-patterned trunk with spiky blue-green crown & golden dates. |
+
+---
+
+## 4. Interactive 3D Showcase
+All **22 distinct trees** are live in **[trees.html](file:///c:/Users/Mayur/OneDrive/Desktop/Com/Antigravity/trees.html)**.
