@@ -76,6 +76,30 @@
       color: var(--muted);
       margin-bottom: 10px;
     }
+    .nav-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .nav-link {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: rgba(255,255,255,0.05);
+    }
+    .nav-link.current {
+      background: rgba(232, 137, 53, 0.22);
+      border-color: var(--blender-orange);
+      color: #ffd7b3;
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.12); }
     .section-label {
       font-size: 0.67rem;
       text-transform: uppercase;
@@ -204,6 +228,11 @@
   <aside class="hud">
     <h1>WildGrass <span class="badge">16+16 Types</span></h1>
     <div class="subtitle">16 distinct Moss/Liverwort species + 16 Grass species</div>
+
+    <div class="nav-bar">
+      <a class="nav-link current" href="index.html">🌿 Grass &amp; Moss (16)</a>
+      <a class="nav-link" href="trees.html">🌳 Sample Trees (6)</a>
+    </div>
 
     <div class="section-label">Layer Mode</div>
     <div class="btn-grid">
