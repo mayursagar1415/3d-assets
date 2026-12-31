@@ -659,11 +659,14 @@
       const padDark = new THREE.Color(0x2c4223), padTop = new THREE.Color(0x7c9963);
       const setaCol = new THREE.Color(0xc94a1e), capCol = new THREE.Color(0x70260e);
 
-      // Low hoary cushion pad
+      // Low hoary cushion pad (handles both indexed and non-indexed geometries)
       const geo = new THREE.IcosahedronGeometry(0.048, 1);
       const pos = geo.attributes.position;
-      for (let i = 0; i < geo.index.count; i += 3) {
-        const ia = geo.index.getX(i), ib = geo.index.getX(i + 1), ic = geo.index.getX(i + 2);
+      const triCount = geo.index ? geo.index.count : pos.count;
+      for (let i = 0; i < triCount; i += 3) {
+        const ia = geo.index ? geo.index.getX(i) : i;
+        const ib = geo.index ? geo.index.getX(i + 1) : i + 1;
+        const ic = geo.index ? geo.index.getX(i + 2) : i + 2;
         const base = positions.length / 3;
         [ia, ib, ic].forEach(idx => {
           const x = pos.getX(idx), y = Math.max(0, pos.getY(idx) * 0.55), z = pos.getZ(idx);
@@ -704,7 +707,8 @@
         const c = darkBase.clone().lerp(silverFrost, Math.max(0, Math.min(1, y / 0.042)));
         colors.push(c.r, c.g, c.b);
       }
-      for (let i = 0; i < geo.index.count; i++) indices.push(geo.index.getX(i));
+      const triCount = geo.index ? geo.index.count : pos.count;
+      for (let i = 0; i < triCount; i++) indices.push(geo.index ? geo.index.getX(i) : i);
       // Add fine silver hair-points sticking out of cushion
       const hairCol = new THREE.Color(0xe6f0ec);
       for (let k = 0; k < 7; k++) {
