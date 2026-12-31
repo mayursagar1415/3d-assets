@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WildGrass — 6 Free Realistic Sample Trees (Blender Viewport)</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>">
+  <title>Aamby Valley &amp; Sahyadri Trees — 12 Realistic 3D Trees (Blender Viewport)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌴</text></svg>">
   <style>
     :root {
       --bg: #262626;
@@ -42,7 +42,7 @@
       position: fixed;
       top: 14px;
       right: 14px;
-      width: 326px;
+      width: 334px;
       max-height: calc(100vh - 28px);
       overflow-y: auto;
       background: var(--panel);
@@ -53,6 +53,8 @@
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
       z-index: 10;
     }
+    .hud::-webkit-scrollbar { width: 6px; }
+    .hud::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 99px; }
     .hud h1 {
       font-size: 1rem;
       font-weight: 700;
@@ -109,19 +111,27 @@
     .variant-list {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 5px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding-right: 2px;
     }
+    .variant-list::-webkit-scrollbar { width: 5px; }
+    .variant-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 99px; }
     .variant-btn {
       display: flex;
       align-items: center;
       gap: 6px;
       text-align: left;
-      font-size: 0.73rem;
-      padding: 7px 8px;
+      font-size: 0.72rem;
+      padding: 6px 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .swatch {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       flex-shrink: 0;
       border: 1px solid rgba(255,255,255,0.35);
@@ -133,16 +143,11 @@
       color: var(--text);
       border-radius: 7px;
       padding: 7px 9px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 600;
       transition: all 0.15s ease;
     }
     button:hover { background: rgba(255, 255, 255, 0.12); }
-    button.active {
-      background: var(--accent);
-      color: #0e160f;
-      border-color: var(--accent);
-    }
     button.active-orange {
       background: var(--blender-orange);
       color: #18110b;
@@ -199,41 +204,41 @@
   <div id="canvas-container"></div>
 
   <div class="viewport-overlay">
-    <div>User Perspective · <span class="hl">Sample Realistic Trees (Free Procedural)</span></div>
-    <div id="overlay-obj">(6) Real Sample Trees · Recursive Branching + Instanced Leaf Sprigs</div>
+    <div>User Perspective · <span class="hl">Aamby Valley &amp; Sahyadri Trees (Lonavala)</span></div>
+    <div id="overlay-obj">(12) Trees · Coconut Palm, Alpine Pine + 10 Aamby Valley Species</div>
   </div>
 
   <aside class="hud">
-    <h1>Sample Trees <span class="badge">Free 3D</span></h1>
-    <div class="subtitle">Multi-level recursive trunks, root buttresses &amp; real leaf canopies</div>
+    <h1>Aamby Valley Trees <span class="badge">12 Species</span></h1>
+    <div class="subtitle">Sahyadri natives &amp; Aamby Valley avenue/resort trees</div>
 
     <div class="nav-bar">
       <a class="nav-link" href="index.html">🌿 Grass &amp; Moss (16)</a>
-      <a class="nav-link current" href="trees.html">🌳 Sample Trees (6)</a>
+      <a class="nav-link current" href="trees.html">🌴 Aamby Trees (12)</a>
     </div>
 
     <div class="section-label">Tree Species (Click Tree or Button)</div>
-    <button id="btn-focus-all" class="full-btn active-orange" onclick="focusTree(-1)">Show All 6 Sample Trees</button>
+    <button id="btn-focus-all" class="full-btn active-orange" onclick="focusTree(-1)">Show All 12 Trees (4×3 Grid)</button>
     <div class="variant-list" id="tree-buttons"></div>
 
     <div class="section-label">Canopy Fullness / Growth</div>
     <div class="dial-row">
-      <span>Leaf Density</span>
+      <span>Foliage Growth</span>
       <span class="dial-val" id="growth-label">100%</span>
     </div>
     <input id="growth-slider" type="range" min="0" max="100" value="100" />
 
-    <div class="section-label">Wind &amp; Growth</div>
+    <div class="section-label">Wind &amp; Motion</div>
     <div class="dial-row">
-      <span>Wind Breeze</span>
+      <span>Hill Breeze</span>
       <span class="dial-val" id="wind-label">Gentle</span>
     </div>
     <input id="wind-slider" type="range" min="0" max="200" value="100" />
-    <button class="play-btn" id="btn-play" onclick="toggleGrow()">▶ Bloom Leaves Over Time (4s)</button>
+    <button class="play-btn" id="btn-play" onclick="toggleGrow()">▶ Bloom Foliage Over Time (4s)</button>
 
     <div class="meta" id="tree-desc">
-      <b>Free Blender Tree Tip:</b><br/>
-      For real trees in Blender 5.3, install <b>Sapling Tree Gen</b> (free via <i>Preferences → Get Extensions</i>) or grab photoreal CC0 scans from <b>Poly Haven</b>, then grow <b>WildGrass</b> moss up the trunk!
+      <b>Aamby Valley City (Lonavala, Sahyadri):</b><br/>
+      Features Coconut &amp; Royal Palms, False Ashoka spires, Banyan aerial roots, Gulmohar flame blooms, Mango, Jamun, Rain Tree, Bamboo &amp; Frangipani.
     </div>
   </aside>
 
@@ -254,9 +259,9 @@
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
-    const defaultCamPos = new THREE.Vector3(0.0, 8.2, 17.5);
-    const defaultTarget = new THREE.Vector3(0.0, 2.2, 0.0);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 240);
+    const defaultCamPos = new THREE.Vector3(0.0, 10.5, 22.8);
+    const defaultTarget = new THREE.Vector3(0.0, 2.2, 0.4);
     camera.position.copy(defaultCamPos);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -274,15 +279,15 @@
 
     let camAnim = null;
 
-    // Warm sunlit outdoor studio lighting
+    // Warm Sahyadri sunlight + hemisphere sky fill
     scene.add(new THREE.HemisphereLight(0xd9ecff, 0x2c3624, 1.05));
     const sun = new THREE.DirectionalLight(0xfff2d6, 2.8);
-    sun.position.set(12.0, 19.0, 11.0);
+    sun.position.set(14.0, 22.0, 13.0);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.near = 1;
-    sun.shadow.camera.far = 55;
-    const sd = 14;
+    sun.shadow.camera.far = 65;
+    const sd = 17;
     sun.shadow.camera.left = -sd;
     sun.shadow.camera.right = sd;
     sun.shadow.camera.top = sd;
@@ -291,22 +296,20 @@
     scene.add(sun);
 
     const rim = new THREE.DirectionalLight(0x9bc4f2, 0.7);
-    rim.position.set(-10, 6, -10);
+    rim.position.set(-12, 7, -12);
     scene.add(rim);
 
     // Blender-style floor grid + axes
-    const grid = new THREE.GridHelper(32, 32, 0x525252, 0x383838);
-    grid.position.y = 0;
+    const grid = new THREE.GridHelper(40, 40, 0x525252, 0x383838);
     scene.add(grid);
 
     scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(-16, 0.002, 0), new THREE.Vector3(16, 0.002, 0)
+      new THREE.Vector3(-20, 0.002, 0), new THREE.Vector3(20, 0.002, 0)
     ]), new THREE.LineBasicMaterial({ color: 0xb84a4a })));
     scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(0, 0.002, -16), new THREE.Vector3(0, 0.002, 16)
+      new THREE.Vector3(0, 0.002, -20), new THREE.Vector3(0, 0.002, 20)
     ]), new THREE.LineBasicMaterial({ color: 0x54a84a })));
 
-    // Deterministic PRNG so trees look organic & consistent
     function mulberry32(seed) {
       return function () {
         let t = (seed += 0x6d2b79f5);
@@ -316,13 +319,12 @@
       };
     }
 
-    // Floor Label Plaque
     function createPlaque(title, sub, accentHex) {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = 128;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = 'rgba(20, 22, 24, 0.9)';
+      ctx.fillStyle = 'rgba(20, 22, 24, 0.92)';
       ctx.strokeStyle = accentHex;
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -340,15 +342,24 @@
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
       const mesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.3, 0.56),
+        new THREE.PlaneGeometry(2.35, 0.56),
         new THREE.MeshBasicMaterial({ map: tex, transparent: true })
       );
       mesh.rotation.x = -Math.PI / 2.6;
       return mesh;
     }
 
-    // --- Procedural Bark & Branch Mesh Builder ---
-    function appendBranchTube(positions, colors, indices, pts, rStart, rEnd, sides, colBase, colTip, barkNoise = 0.08, rand) {
+    function finalizeGeo(positions, colors, indices) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // --- Tube / Trunk / Branch / Root / Culm Builder (supports custom radius profile!) ---
+    function appendTube(positions, colors, indices, pts, rFn, sides, colBase, colTip, barkNoise, rand, ringNodes = false) {
       const segs = pts.length - 1;
       const startVert = positions.length / 3;
       const up = new THREE.Vector3(0, 1, 0);
@@ -365,19 +376,18 @@
         side.normalize();
         const binorm = new THREE.Vector3().crossVectors(tangent, side).normalize();
 
-        const rad = THREE.MathUtils.lerp(rStart, rEnd, t);
-        // Root flare at very base
-        const flare = (rStart > 0.14 && t < 0.2) ? (1 + (1 - t / 0.2) * 0.45) : 1.0;
+        const rad = rFn(t);
+        const nodeBump = ringNodes && i > 0 && i < segs ? 1.12 : 1.0;
         const col = colBase.clone().lerp(colTip, t);
 
         for (let k = 0; k < sides; k++) {
           const a = (k / sides) * Math.PI * 2;
-          const furrow = 1 + Math.sin(a * 5 + t * 8) * barkNoise + (rand() - 0.5) * 0.04;
-          const rr = rad * flare * furrow;
+          const furrow = 1 + Math.sin(a * 5 + t * 8) * barkNoise + (rand() - 0.5) * 0.03;
+          const rr = rad * nodeBump * furrow;
           const offset = side.clone().multiplyScalar(Math.cos(a) * rr)
             .add(binorm.clone().multiplyScalar(Math.sin(a) * rr));
           positions.push(p.x + offset.x, p.y + offset.y, p.z + offset.z);
-          const shade = 0.86 + Math.sin(a * 5 + t * 6) * 0.14;
+          const shade = ringNodes && i > 0 && i < segs ? 0.78 : (0.86 + Math.sin(a * 5 + t * 6) * 0.14);
           colors.push(col.r * shade, col.g * shade, col.b * shade);
         }
       }
@@ -394,60 +404,56 @@
       }
     }
 
-    // --- Realistic Foliage Sprig Geometries (NOT spheres — real multi-leaf sprigs!) ---
-
-    // Broadleaf sprig (5 angled diamond/oval leaves on a small twig — used for Oak, Birch, Sakura)
-    function createBroadLeafSprigGeometry(colInnerHex, colOuterHex, leafW = 0.12, leafL = 0.22) {
-      const positions = [], colors = [], indices = [];
-      const cIn = new THREE.Color(colInnerHex), cOut = new THREE.Color(colOuterHex);
-
-      const addLeaf = (ox, oy, oz, yaw, pitch, scale) => {
-        const base = positions.length / 3;
-        const w = leafW * scale, l = leafL * scale;
-        const localPts = [
-          [0, 0, 0],
-          [-w, l * 0.42, 0.03 * scale],
-          [w, l * 0.42, 0.03 * scale],
-          [0, l, -0.02 * scale]
-        ];
-        const e = new THREE.Euler(pitch, yaw, 0, 'YXZ');
-        localPts.forEach((pt, idx) => {
-          const v = new THREE.Vector3(...pt).applyEuler(e);
-          positions.push(ox + v.x, oy + v.y, oz + v.z);
-          const c = idx === 0 ? cIn : cOut;
-          colors.push(c.r, c.g, c.b);
-        });
-        indices.push(base, base + 1, base + 3, base, base + 3, base + 2);
-      };
-
-      // Crossed cluster of 6 leaves in 3D
-      addLeaf(0, 0, 0, 0.0, 0.65, 1.0);
-      addLeaf(0, 0.04, 0, 2.1, 0.75, 0.95);
-      addLeaf(0, 0.04, 0, 4.2, 0.75, 0.95);
-      addLeaf(0.05, 0.08, 0.03, 1.0, 0.35, 0.88);
-      addLeaf(-0.05, 0.08, -0.03, 3.3, 0.35, 0.88);
-      addLeaf(0, 0.10, 0, 5.2, 0.15, 0.82);
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+    function appendSphere(positions, colors, indices, center, radius, colHex) {
+      const geo = new THREE.IcosahedronGeometry(radius, 1);
+      const pos = geo.attributes.position;
+      const col = new THREE.Color(colHex);
+      const base = positions.length / 3;
+      const count = pos.count;
+      for (let i = 0; i < count; i++) {
+        positions.push(center.x + pos.getX(i), center.y + pos.getY(i), center.z + pos.getZ(i));
+        colors.push(col.r, col.g, col.b);
+      }
+      if (geo.index) {
+        for (let i = 0; i < geo.index.count; i++) indices.push(base + geo.index.getX(i));
+      } else {
+        for (let i = 0; i < count; i++) indices.push(base + i);
+      }
     }
 
-    // Conifer Pine Needle Fan Sprig
+    // =========================================================================
+    //  HIGH-DETAIL BOTANICAL FOLIAGE GEOMETRIES (ALL FROND/ROSETTE QUALITY)
+    // =========================================================================
+
+    // 1. Pinnate Palm Frond (Coconut, Royal, Bottle/Foxtail)
+    function createPalmFrondGeometry({ len = 1.75, arch = 0.48, droop = 0.55, spanMax = 0.42, segs = 11, stemHex = 0x3a6e22, leafHex = 0x4fa331, tipHex = 0x88cc49, plumose = false }) {
+      const positions = [], colors = [], indices = [];
+      const cStem = new THREE.Color(stemHex), cLeaf = new THREE.Color(leafHex), cTip = new THREE.Color(tipHex);
+      for (let i = 0; i < segs; i++) {
+        const t = (i + 0.5) / segs;
+        const z = t * len;
+        const y = Math.sin(t * Math.PI * 0.8) * arch - Math.pow(t, 2.2) * droop;
+        const span = spanMax * Math.sin(Math.pow(t, 0.7) * Math.PI) + 0.04;
+        [-1, 1].forEach(side => {
+          const base = positions.length / 3;
+          const upJitter = plumose ? ((i % 2 === 0 ? 0.14 : -0.18)) : (-0.14 - t * 0.12);
+          positions.push(0, y, z - 0.055, 0, y + 0.012, z + 0.055, side * span, y + upJitter, z + 0.13);
+          const col = cLeaf.clone().lerp(cTip, t);
+          colors.push(cStem.r, cStem.g, cStem.b, cStem.r, cStem.g, cStem.b, col.r, col.g, col.b);
+          indices.push(base, base + 1, base + 2);
+        });
+      }
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 2. Alpine Pine Needle Fan Sprig
     function createPineNeedleSprigGeometry() {
       const positions = [], colors = [], indices = [];
       const cDark = new THREE.Color(0x16381c), cTip = new THREE.Color(0x3b7834);
-
       for (let k = 0; k < 7; k++) {
-        const yaw = (k / 7) * Math.PI * 2;
-        const pitch = 0.75 + (k % 2) * 0.35;
+        const yaw = (k / 7) * Math.PI * 2, pitch = 0.75 + (k % 2) * 0.35;
         const e = new THREE.Euler(pitch, yaw, 0, 'YXZ');
-        const len = 0.28 + (k % 2) * 0.07;
-        const w = 0.025;
-        const base = positions.length / 3;
+        const len = 0.28 + (k % 2) * 0.07, w = 0.025, base = positions.length / 3;
         [[0, 0, 0], [-w, len * 0.55, 0], [w, len * 0.55, 0], [0, len, 0]].forEach((pt, idx) => {
           const v = new THREE.Vector3(...pt).applyEuler(e);
           positions.push(v.x, v.y, v.z);
@@ -456,124 +462,227 @@
         });
         indices.push(base, base + 1, base + 3, base, base + 3, base + 2);
       }
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+      return finalizeGeo(positions, colors, indices);
     }
 
-    // Weeping Willow Hanging Leaf Curtain
-    function createWillowCurtainGeometry() {
+    // 3. False Ashoka Drooping Undulating Lance-Leaf Whorl (radial 8-leaf hanging skirt)
+    function createAshokaDroopWhorlGeometry() {
       const positions = [], colors = [], indices = [];
-      const cTop = new THREE.Color(0x3c7524), cTip = new THREE.Color(0x8bc94b);
-
-      for (let s = 0; s < 3; s++) {
-        const ox = (s - 1) * 0.07, oz = (s % 2 === 0 ? 0.04 : -0.04);
-        const len = 1.15 + (s % 2) * 0.35;
-        const segs = 6;
+      const cIn = new THREE.Color(0x18421b), cMid = new THREE.Color(0x2f7529), cTip = new THREE.Color(0x78bf43);
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2 + (k % 2) * 0.15;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        const px = -sin, pz = cos;
+        const len = 0.42 + (k % 2) * 0.08;
+        const drop = 0.48 + (k % 2) * 0.1;
+        const w = 0.045;
+        const segs = 4;
         const start = positions.length / 3;
         for (let i = 0; i <= segs; i++) {
           const t = i / segs;
-          const y = -t * len;
-          const w = 0.026 * (1 - t * 0.55) * (i % 2 === 0 ? 1.0 : 0.65);
-          const c = cTop.clone().lerp(cTip, t);
-          positions.push(ox - w, y, oz, ox + w, y, oz);
+          const r = t * len;
+          const y = -Math.pow(t, 1.55) * drop + Math.sin(t * Math.PI * 3) * 0.018;
+          const ww = w * Math.sin(t * Math.PI) + 0.004;
+          const c = t < 0.5 ? cIn.clone().lerp(cMid, t * 2) : cMid.clone().lerp(cTip, (t - 0.5) * 2);
+          positions.push(cos * r - px * ww, y, sin * r - pz * ww, cos * r + px * ww, y, sin * r + pz * ww);
           colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
         }
         for (let i = 0; i < segs; i++) {
-          const a = start + i * 2, b = start + i * 2 + 1, c = start + i * 2 + 2, d = start + i * 2 + 3;
-          indices.push(a, b, c, b, d, c);
+          const a0 = start + i * 2, b0 = start + i * 2 + 1, c0 = start + i * 2 + 2, d0 = start + i * 2 + 3;
+          indices.push(a0, b0, c0, b0, d0, c0);
+        }
+      }
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 4. Radiating Botanical Leaf Rosette (used for Mango, Banyan, Jamun, Frangipani)
+    function createLeafRosetteGeometry({
+      leafCount = 10, len = 0.36, width = 0.065, droop = 0.14, arch = 0.10,
+      innerHex = 0x1b4719, outerHex = 0x4b942e,
+      flowerHex = null, flowerCenterHex = null, fruitHex = null
+    }) {
+      const positions = [], colors = [], indices = [];
+      const cIn = new THREE.Color(innerHex), cOut = new THREE.Color(outerHex);
+
+      for (let k = 0; k < leafCount; k++) {
+        const a = (k / leafCount) * Math.PI * 2;
+        const cos = Math.cos(a), sin = Math.sin(a), px = -sin, pz = cos;
+        const tierLift = (k % 2 === 0 ? 0.06 : -0.02);
+        const segs = 3;
+        const start = positions.length / 3;
+        for (let i = 0; i <= segs; i++) {
+          const t = i / segs;
+          const r = t * len;
+          const y = Math.sin(t * Math.PI * 0.7) * arch - Math.pow(t, 2) * droop + t * tierLift;
+          const ww = width * Math.sin(Math.pow(t, 0.75) * Math.PI) + 0.003;
+          const c = cIn.clone().lerp(cOut, t);
+          positions.push(cos * r - px * ww, y, sin * r - pz * ww, cos * r + px * ww, y, sin * r + pz * ww);
+          colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+        }
+        for (let i = 0; i < segs; i++) {
+          const a0 = start + i * 2, b0 = start + i * 2 + 1, c0 = start + i * 2 + 2, d0 = start + i * 2 + 3;
+          indices.push(a0, b0, c0, b0, d0, c0);
         }
       }
 
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
-    }
-
-    // Tropical Palm Pinnate Frond (1.7m arching frond with feather leaflets)
-    function createPalmFrondGeometry() {
-      const positions = [], colors = [], indices = [];
-      const cStem = new THREE.Color(0x3a6e22), cLeaf = new THREE.Color(0x4fa331), cTip = new THREE.Color(0x88cc49);
-      const segs = 10, len = 1.75;
-
-      // Central rachis + paired pinnate leaflets
-      for (let i = 0; i < segs; i++) {
-        const t = (i + 0.5) / segs;
-        const z = t * len;
-        const y = Math.sin(t * Math.PI * 0.8) * 0.48 - Math.pow(t, 2.3) * 0.55;
-        const span = 0.42 * Math.sin(Math.pow(t, 0.7) * Math.PI) + 0.04;
-
-        [-1, 1].forEach(side => {
-          const base = positions.length / 3;
-          const p0 = [0, y, z - 0.06];
-          const p1 = [0, y + 0.01, z + 0.06];
-          const tip = [side * span, y - 0.14 - t * 0.12, z + 0.14];
-          positions.push(...p0, ...p1, ...tip);
-          const col = cLeaf.clone().lerp(cTip, t);
-          colors.push(cStem.r, cStem.g, cStem.b, cStem.r, cStem.g, cStem.b, col.r, col.g, col.b);
-          indices.push(base, base + 1, base + 2);
+      if (flowerHex) {
+        const cPet = new THREE.Color(flowerHex), cCtr = new THREE.Color(flowerCenterHex || 0xffdf3b);
+        [[0.05, 0.08, 0.03], [-0.06, 0.07, -0.04], [0.01, 0.10, -0.05]].forEach(([fx, fy, fz]) => {
+          const ctrIdx = positions.length / 3;
+          positions.push(fx, fy + 0.008, fz); colors.push(cCtr.r, cCtr.g, cCtr.b);
+          for (let p = 0; p < 5; p++) {
+            const pa = (p / 5) * Math.PI * 2;
+            positions.push(fx + Math.cos(pa) * 0.05, fy + 0.015, fz + Math.sin(pa) * 0.05);
+            colors.push(cPet.r, cPet.g, cPet.b);
+          }
+          for (let p = 0; p < 5; p++) indices.push(ctrIdx, ctrIdx + 1 + p, ctrIdx + 1 + ((p + 1) % 5));
         });
       }
 
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+      if (fruitHex) {
+        appendSphere(positions, colors, indices, new THREE.Vector3(0.06, -0.10, 0.04), 0.042, fruitHex);
+        appendSphere(positions, colors, indices, new THREE.Vector3(-0.05, -0.12, -0.03), 0.038, fruitHex);
+      }
+
+      return finalizeGeo(positions, colors, indices);
     }
 
-    // --- Recursive Realistic Tree Structure Generators ---
-    function buildTreeData(spec, seed) {
+    // 5. Feathery Bipinnate Umbrella Frond (Gulmohar Flame Tree & Rain Tree!)
+    function createUmbrellaFeatheryClusterGeometry({ leafHex = 0x3b7a24, tipHex = 0x6ec244, bloomHex = 0xff3b18, bloomCenterHex = 0xffb82b, bloomCount = 5 }) {
+      const positions = [], colors = [], indices = [];
+      const cLeaf = new THREE.Color(leafHex), cTip = new THREE.Color(tipHex);
+      const cBloom = new THREE.Color(bloomHex), cCtr = new THREE.Color(bloomCenterHex);
+
+      // 6 radiating feathery bipinnate fern-like sprays
+      for (let f = 0; f < 6; f++) {
+        const yaw = (f / 6) * Math.PI * 2;
+        const cos = Math.cos(yaw), sin = Math.sin(yaw), px = -sin, pz = cos;
+        const segs = 6, len = 0.56;
+        for (let i = 0; i < segs; i++) {
+          const t = (i + 0.5) / segs;
+          const r = t * len;
+          const y = Math.sin(t * Math.PI) * 0.08;
+          const span = 0.14 * Math.sin(t * Math.PI) + 0.02;
+          [-1, 1].forEach(side => {
+            const base = positions.length / 3;
+            positions.push(
+              cos * (r - 0.03), y, sin * (r - 0.03),
+              cos * (r + 0.03), y + 0.005, sin * (r + 0.03),
+              cos * (r + 0.05) + px * side * span, y - 0.015, sin * (r + 0.05) + pz * side * span
+            );
+            const col = cLeaf.clone().lerp(cTip, t);
+            colors.push(cLeaf.r, cLeaf.g, cLeaf.b, cLeaf.r, cLeaf.g, cLeaf.b, col.r, col.g, col.b);
+            indices.push(base, base + 1, base + 2);
+          });
+        }
+      }
+
+      // Fiery flower panicles / puffball blooms sitting above the feathery foliage
+      for (let b = 0; b < bloomCount; b++) {
+        const a = (b / bloomCount) * Math.PI * 2 + 0.3;
+        const br = 0.16 + (b % 2) * 0.12;
+        const bx = Math.cos(a) * br, by = 0.07 + (b % 2) * 0.04, bz = Math.sin(a) * br;
+        const cIdx = positions.length / 3;
+        positions.push(bx, by + 0.02, bz); colors.push(cCtr.r, cCtr.g, cCtr.b);
+        for (let p = 0; p < 5; p++) {
+          const pa = (p / 5) * Math.PI * 2;
+          positions.push(bx + Math.cos(pa) * 0.085, by + 0.015, bz + Math.sin(pa) * 0.085);
+          colors.push(cBloom.r, cBloom.g, cBloom.b);
+        }
+        for (let p = 0; p < 5; p++) indices.push(cIdx, cIdx + 1 + p, cIdx + 1 + ((p + 1) % 5));
+      }
+
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // 6. Bamboo Lance-Leaf Fan Spray
+    function createBambooLeafFanGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cIn = new THREE.Color(0x285c1b), cOut = new THREE.Color(0x7ac744);
+      for (let k = 0; k < 7; k++) {
+        const a = (k / 7) * Math.PI * 2, cos = Math.cos(a), sin = Math.sin(a), px = -sin * 0.022, pz = cos * 0.022;
+        const len = 0.30 + (k % 2) * 0.07, yDip = -0.06 - (k % 2) * 0.04;
+        const base = positions.length / 3;
+        positions.push(0, 0, 0, cos * len * 0.45 - px, 0.03, sin * len * 0.45 - pz, cos * len * 0.45 + px, 0.03, sin * len * 0.45 + pz, cos * len, yDip, sin * len);
+        colors.push(cIn.r, cIn.g, cIn.b, cOut.r, cOut.g, cOut.b, cOut.r, cOut.g, cOut.b, cOut.r, cOut.g, cOut.b);
+        indices.push(base, base + 1, base + 3, base, base + 3, base + 2);
+      }
+      return finalizeGeo(positions, colors, indices);
+    }
+
+    // =========================================================================
+    //  BUILD 12 AAMBY VALLEY / SAHYADRI TREES (4x3 GRID)
+    // =========================================================================
+    function gridPos(id) {
+      const col = id % 4;
+      const row = Math.floor(id / 4);
+      return new THREE.Vector3((col - 1.5) * 5.2, 0, (row - 1.0) * 5.4);
+    }
+
+    function buildTreeGeometryAndSpots(spec, seed) {
       const rand = mulberry32(seed);
       const positions = [], colors = [], indices = [];
-      const foliageSpots = [];
+      const spots = [];
+      const cBase = new THREE.Color(spec.barkBase), cTop = new THREE.Color(spec.barkTop);
 
-      const cBarkBase = new THREE.Color(spec.barkBase);
-      const cBarkTop = new THREE.Color(spec.barkTop);
-
-      if (spec.type === 'PALM') {
-        // Curved Coconut Palm Trunk with Coconut Cluster
+      if (spec.type === 'PALM' || spec.type === 'ROYAL_PALM' || spec.type === 'BOTTLE_PALM') {
+        const segs = 14, h = spec.height;
         const pts = [];
-        const segs = 12, h = 4.2;
         for (let i = 0; i <= segs; i++) {
           const t = i / segs;
-          pts.push(new THREE.Vector3(Math.sin(t * 1.4) * 0.55, t * h, Math.cos(t * 0.9) * 0.18 - 0.18));
+          const lean = spec.lean || 0.0;
+          pts.push(new THREE.Vector3(Math.sin(t * 1.4) * lean, t * h, Math.cos(t * 0.8) * (lean * 0.3) - lean * 0.3));
         }
-        appendBranchTube(positions, colors, indices, pts, 0.22, 0.10, 9, cBarkBase, cBarkTop, 0.04, rand);
+
+        const rFn = (t) => {
+          if (spec.type === 'ROYAL_PALM') {
+            // Smooth swollen middle-belly + slight flare at base
+            return 0.19 + Math.sin(t * Math.PI) * 0.07 + (t < 0.12 ? (1 - t / 0.12) * 0.06 : 0) - t * 0.04;
+          } else if (spec.type === 'BOTTLE_PALM') {
+            // Distinct bulbous bottle belly near bottom tapering to slim neck
+            return 0.14 + Math.exp(-Math.pow((t - 0.25) / 0.22, 2)) * 0.22 - t * 0.05;
+          }
+          return THREE.MathUtils.lerp(0.22, 0.09, t) * (t < 0.15 ? 1 + (1 - t / 0.15) * 0.35 : 1);
+        };
+
+        const trunkCut = spec.crownshaft ? 0.84 : 1.0;
+        const cutIdx = Math.floor(segs * trunkCut);
+        appendTube(positions, colors, indices, pts.slice(0, cutIdx + 1), (t) => rFn(t * trunkCut), 10, cBase, cTop, 0.03, rand, spec.type === 'PALM');
+
+        if (spec.crownshaft) {
+          // Bright emerald green Royal Palm crownshaft sleeve
+          const cShaft = new THREE.Color(0x2e6e24);
+          appendTube(positions, colors, indices, pts.slice(cutIdx), (t) => rFn(trunkCut + t * (1 - trunkCut)) * 1.05, 10, cShaft, new THREE.Color(0x4a9636), 0.01, rand);
+        }
+
         const top = pts[pts.length - 1];
-        for (let f = 0; f < 16; f++) {
-          const yaw = (f / 16) * Math.PI * 2 + (rand() - 0.5) * 0.2;
-          const pitch = (f < 6 ? -0.35 : 0.12) + (rand() - 0.5) * 0.15;
-          foliageSpots.push({
-            pos: top.clone().add(new THREE.Vector3(0, (rand() - 0.5) * 0.15, 0)),
+        if (spec.coconuts) {
+          for (let c = 0; c < 5; c++) {
+            const a = (c / 5) * Math.PI * 2;
+            appendSphere(positions, colors, indices, top.clone().add(new THREE.Vector3(Math.cos(a) * 0.16, -0.18, Math.sin(a) * 0.16)), 0.095, 0x5c4120);
+          }
+        }
+
+        const frondCount = spec.frondCount || 16;
+        for (let f = 0; f < frondCount; f++) {
+          const yaw = (f / frondCount) * Math.PI * 2 + (rand() - 0.5) * 0.15;
+          const pitch = (f % 2 === 0 ? -0.32 : 0.10) + (rand() - 0.5) * 0.12;
+          spots.push({
+            pos: top.clone().add(new THREE.Vector3(0, (rand() - 0.5) * 0.12, 0)),
             rot: new THREE.Euler(pitch, yaw, 0, 'YXZ'),
-            scale: 0.85 + rand() * 0.35,
+            scale: 0.88 + rand() * 0.28,
             phase: f * 0.7
           });
         }
       } else if (spec.type === 'PINE') {
-        // Tall Conifer Trunk + Tiered Horizontal Whorls
         const pts = [];
         const h = 4.8;
-        for (let i = 0; i <= 10; i++) {
-          const t = i / 10;
-          pts.push(new THREE.Vector3((rand() - 0.5) * 0.05, t * h, (rand() - 0.5) * 0.05));
-        }
-        appendBranchTube(positions, colors, indices, pts, 0.22, 0.03, 9, cBarkBase, cBarkTop, 0.12, rand);
+        for (let i = 0; i <= 10; i++) pts.push(new THREE.Vector3((rand() - 0.5) * 0.05, (i / 10) * h, (rand() - 0.5) * 0.05));
+        appendTube(positions, colors, indices, pts, (t) => THREE.MathUtils.lerp(0.22, 0.03, t) * (t < 0.15 ? 1.3 : 1), 9, cBase, cTop, 0.11, rand);
 
         for (let tier = 0; tier < 9; tier++) {
-          const ty = 1.2 + tier * 0.39;
-          const frac = tier / 8;
-          const len = (1.55 * (1 - frac * 0.75)) + 0.25;
-          const count = Math.max(4, Math.round(7 - frac * 3));
+          const ty = 1.2 + tier * 0.39, frac = tier / 8;
+          const len = (1.55 * (1 - frac * 0.75)) + 0.25, count = Math.max(4, Math.round(7 - frac * 3));
           for (let b = 0; b < count; b++) {
             const ang = (b / count) * Math.PI * 2 + tier * 0.7 + (rand() - 0.5) * 0.3;
             const dir = new THREE.Vector3(Math.cos(ang), -0.22 + frac * 0.32, Math.sin(ang)).normalize();
@@ -582,13 +691,11 @@
               dir.clone().multiplyScalar(len * 0.5).add(new THREE.Vector3(0, ty - 0.08, 0)),
               dir.clone().multiplyScalar(len).add(new THREE.Vector3(0, ty + 0.04, 0))
             ];
-            appendBranchTube(positions, colors, indices, bPts, 0.055 * (1 - frac * 0.5), 0.012, 5, cBarkBase, cBarkTop, 0.08, rand);
-
+            appendTube(positions, colors, indices, bPts, (t) => THREE.MathUtils.lerp(0.055 * (1 - frac * 0.5), 0.012, t), 5, cBase, cTop, 0.08, rand);
             for (let s = 1; s <= 5; s++) {
-              const st = s / 5;
-              const sp = bPts[1].clone().lerp(bPts[2], st);
+              const sp = bPts[1].clone().lerp(bPts[2], s / 5);
               for (let j = 0; j < 4; j++) {
-                foliageSpots.push({
+                spots.push({
                   pos: sp.clone().add(new THREE.Vector3((rand() - 0.5) * 0.24, (rand() - 0.5) * 0.15, (rand() - 0.5) * 0.24)),
                   rot: new THREE.Euler((rand() - 0.5) * 0.5, rand() * Math.PI * 2, (rand() - 0.5) * 0.5),
                   scale: (0.75 + rand() * 0.55) * (1 - frac * 0.25),
@@ -598,17 +705,70 @@
             }
           }
         }
-        // Crown top needles
         for (let k = 0; k < 10; k++) {
-          foliageSpots.push({
+          spots.push({
             pos: new THREE.Vector3((rand() - 0.5) * 0.2, h - 0.1 + rand() * 0.25, (rand() - 0.5) * 0.2),
             rot: new THREE.Euler((rand() - 0.5) * 0.4, rand() * Math.PI * 2, (rand() - 0.5) * 0.4),
             scale: 0.75, phase: k
           });
         }
+      } else if (spec.type === 'ASHOKA') {
+        // Tall slender conical False Ashoka spire with dense drooping leaf whorls
+        const pts = [];
+        const h = 4.9;
+        for (let i = 0; i <= 10; i++) pts.push(new THREE.Vector3((rand() - 0.5) * 0.04, (i / 10) * h, (rand() - 0.5) * 0.04));
+        appendTube(positions, colors, indices, pts, (t) => THREE.MathUtils.lerp(0.18, 0.03, t) * (t < 0.12 ? 1.3 : 1), 8, cBase, cTop, 0.07, rand);
+        for (let tier = 0; tier < 15; tier++) {
+          const frac = tier / 14;
+          const y = 0.85 + frac * 3.85;
+          const scale = (1.15 - frac * 0.75) * (tier < 2 ? 0.85 : 1.0);
+          const count = tier < 11 ? 3 : 2;
+          for (let c = 0; c < count; c++) {
+            const ang = (c / count) * Math.PI * 2 + tier * 0.9;
+            const r = 0.10 * scale;
+            spots.push({
+              pos: new THREE.Vector3(Math.cos(ang) * r, y, Math.sin(ang) * r),
+              rot: new THREE.Euler(0, ang, 0),
+              scale: scale * (0.85 + rand() * 0.3),
+              phase: y
+            });
+          }
+        }
+        spots.push({ pos: new THREE.Vector3(0, h, 0), rot: new THREE.Euler(0, 0, 0), scale: 0.42, phase: 1 });
+      } else if (spec.type === 'BAMBOO') {
+        // Clump of 11 tall segmented hollow bamboo culms arching outward
+        const culmCount = 11;
+        for (let c = 0; c < culmCount; c++) {
+          const ang = (c / culmCount) * Math.PI * 2 + (rand() - 0.5) * 0.35;
+          const rBase = c < 3 ? 0.12 : 0.32 + rand() * 0.2;
+          const arch = 0.35 + rand() * 0.55;
+          const h = 3.8 + rand() * 1.1;
+          const segs = 9;
+          const pts = [];
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            pts.push(new THREE.Vector3(
+              Math.cos(ang) * (rBase + Math.pow(t, 1.8) * arch),
+              t * h,
+              Math.sin(ang) * (rBase + Math.pow(t, 1.8) * arch)
+            ));
+          }
+          appendTube(positions, colors, indices, pts, (t) => THREE.MathUtils.lerp(0.068, 0.024, t), 6, cBase, cTop, 0.01, rand, true);
+          for (let n = 4; n <= segs; n++) {
+            const np = pts[n];
+            for (let f = 0; f < 3; f++) {
+              spots.push({
+                pos: np.clone().add(new THREE.Vector3((rand() - 0.5) * 0.18, (rand() - 0.5) * 0.12, (rand() - 0.5) * 0.18)),
+                rot: new THREE.Euler((rand() - 0.5) * 0.5, rand() * Math.PI * 2, (rand() - 0.5) * 0.5),
+                scale: 0.95 + rand() * 0.45,
+                phase: np.x + np.z
+              });
+            }
+          }
+        }
       } else {
-        // Recursive Broadleaf / Oak / Sakura / Willow / Birch
-        function growBranch(origin, dir, length, radius, depth) {
+        // Recursive Broadleaf / Banyan (with aerial prop roots!) / Gulmohar / Mango / Jamun / Rain Tree / Frangipani
+        function grow(origin, dir, length, radius, depth) {
           const steps = 4;
           const pts = [origin.clone()];
           const cur = origin.clone();
@@ -616,173 +776,169 @@
           for (let i = 1; i <= steps; i++) {
             d.x += (rand() - 0.5) * spec.crook;
             d.z += (rand() - 0.5) * spec.crook;
-            d.y += spec.lift * (1 - depth * 0.2);
+            d.y += spec.lift * (1 - depth * 0.25);
             d.normalize();
             cur.add(d.clone().multiplyScalar(length / steps));
             pts.push(cur.clone());
           }
-          appendBranchTube(
+          appendTube(
             positions, colors, indices, pts,
-            radius, radius * 0.56,
+            (t) => THREE.MathUtils.lerp(radius, radius * 0.58, t) * (depth === 0 && t < 0.2 ? 1 + (1 - t / 0.2) * 0.4 : 1),
             depth === 0 ? 10 : (depth === 1 ? 7 : 5),
-            cBarkBase, cBarkTop, 0.09, rand
+            cBase, cTop, 0.08, rand
           );
+
+          // Banyan Aerial Prop Roots hanging down to the ground from Level 1 limbs!
+          if (spec.aerialRoots && depth === 1 && rand() > 0.2) {
+            const pHang = pts[2];
+            const rootPts = [
+              pHang.clone(),
+              new THREE.Vector3(pHang.x + (rand() - 0.5) * 0.1, pHang.y * 0.5, pHang.z + (rand() - 0.5) * 0.1),
+              new THREE.Vector3(pHang.x + (rand() - 0.5) * 0.12, 0.0, pHang.z + (rand() - 0.5) * 0.12)
+            ];
+            appendTube(positions, colors, indices, rootPts, (t) => 0.045 + t * 0.02, 5, cBase, cBase, 0.04, rand);
+          }
 
           if (depth < spec.maxDepth) {
             const splits = depth === 0 ? spec.primarySplits : 2 + (rand() > 0.45 ? 1 : 0);
             for (let s = 0; s < splits; s++) {
-              const attachT = depth === 0 ? (0.52 + (s / splits) * 0.48) : (0.55 + rand() * 0.45);
+              const attachT = depth === 0 ? (0.55 + (s / splits) * 0.42) : (0.60 + rand() * 0.38);
               const idx = Math.min(pts.length - 1, Math.floor(attachT * (pts.length - 1)));
-              const startPt = pts[idx];
-              const yaw = (s / splits) * Math.PI * 2 + rand() * 0.8;
-              const spread = spec.spread + rand() * 0.28;
+              const yaw = (s / splits) * Math.PI * 2 + rand() * 0.7;
+              const spread = spec.spread + rand() * 0.25;
               const childDir = new THREE.Vector3(
                 d.x + Math.cos(yaw) * spread,
-                d.y * (0.65 + rand() * 0.35) + 0.15,
+                d.y * (spec.umbrella ? 0.38 : 0.68) + (spec.umbrella ? 0.08 : 0.16),
                 d.z + Math.sin(yaw) * spread
               ).normalize();
-              growBranch(
-                startPt, childDir,
-                length * (0.62 + rand() * 0.12),
-                radius * (0.56 + rand() * 0.08),
-                depth + 1
-              );
+              grow(pts[idx], childDir, length * (0.65 + rand() * 0.1), radius * 0.58, depth + 1);
             }
           } else {
-            // Outer twigs: populate rich foliage sprigs!
             const endPt = pts[pts.length - 1];
-            const sprigs = spec.sprigsPerTwig;
-            for (let f = 0; f < sprigs; f++) {
-              const offset = new THREE.Vector3(
+            for (let f = 0; f < spec.clustersPerTwig; f++) {
+              const pos = endPt.clone().add(new THREE.Vector3(
                 (rand() - 0.5) * spec.clusterSpread,
-                (rand() - 0.5) * spec.clusterSpread * 0.75,
+                (rand() - 0.5) * spec.clusterSpread * 0.45,
                 (rand() - 0.5) * spec.clusterSpread
-              );
-              const pos = endPt.clone().add(offset);
-              foliageSpots.push({
+              ));
+              spots.push({
                 pos,
-                rot: spec.type === 'WILLOW'
-                  ? new THREE.Euler((rand() - 0.5) * 0.15, rand() * Math.PI * 2, (rand() - 0.5) * 0.15)
-                  : new THREE.Euler((rand() - 0.5) * 1.1, rand() * Math.PI * 2, (rand() - 0.5) * 1.1),
-                scale: spec.sprigScale * (0.78 + rand() * 0.5),
-                phase: pos.x * 1.3 + pos.z * 1.1 + pos.y
+                rot: new THREE.Euler((rand() - 0.5) * 0.45, rand() * Math.PI * 2, (rand() - 0.5) * 0.45),
+                scale: spec.clusterScale * (0.82 + rand() * 0.38),
+                phase: pos.x + pos.z
               });
             }
           }
         }
 
-        const trunks = spec.multiTrunk || 1;
-        for (let t = 0; t < trunks; t++) {
-          const ang = (t / trunks) * Math.PI * 2;
-          const lean = trunks > 1 ? 0.18 : 0.04;
-          growBranch(
-            new THREE.Vector3(Math.cos(ang) * 0.08 * (trunks > 1 ? 1 : 0), 0, Math.sin(ang) * 0.08 * (trunks > 1 ? 1 : 0)),
-            new THREE.Vector3(Math.cos(ang) * lean, 1.0, Math.sin(ang) * lean),
-            spec.trunkLen, spec.trunkRad, 0
-          );
-        }
+        grow(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.03, 1.0, 0.02), spec.trunkLen, spec.trunkRad, 0);
       }
 
-      const woodGeo = new THREE.BufferGeometry();
-      woodGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      woodGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-      woodGeo.setIndex(indices);
-      woodGeo.computeVertexNormals();
-
-      return { woodGeo, foliageSpots };
+      return { woodGeo: finalizeGeo(positions, colors, indices), spots };
     }
 
-    // --- 6 Realistic Sample Tree Specs (3x2 Grid) ---
+    // =========================================================================
+    //  THE 12 AAMBY VALLEY / LONAVALA / SAHYADRI TREE SPECS
+    // =========================================================================
     const treeSpecs = [
       {
-        id: 0,
-        short: '1. English Oak',
-        name: '1. Ancient English Oak',
-        sub: 'Gnarled Trunk & Dense Canopy',
-        accent: '#68b846',
-        pos: new THREE.Vector3(-5.2, 0, -2.8),
-        type: 'BROAD',
-        barkBase: 0x3b2e23, barkTop: 0x5c4a3a,
-        trunkLen: 1.85, trunkRad: 0.30, maxDepth: 3, primarySplits: 4,
-        spread: 0.72, crook: 0.24, lift: 0.05,
-        sprigsPerTwig: 7, clusterSpread: 0.75, sprigScale: 1.25,
-        leafGeo: createBroadLeafSprigGeometry(0x1f4d18, 0x5ca336, 0.15, 0.26),
-        sway: 0.05
+        id: 0, short: '1. Coconut Palm', name: '1. Coconut Palm', sub: 'Curved Trunk, Fronds & Coconuts', accent: '#6ed446',
+        type: 'PALM', height: 4.3, lean: 0.65, frondCount: 16, coconuts: true,
+        barkBase: 0x594a3c, barkTop: 0x806e5c,
+        leafGeo: createPalmFrondGeometry({ len: 1.75, arch: 0.48, droop: 0.55, spanMax: 0.42 }),
+        sway: 0.08
       },
       {
-        id: 1,
-        short: '2. Sakura Tree',
-        name: '2. Sakura Cherry Blossom',
-        sub: 'Dark Bark & Pink Blossom Clouds',
-        accent: '#ff94c8',
-        pos: new THREE.Vector3(0.0, 0, -2.8),
-        type: 'BROAD',
-        barkBase: 0x332224, barkTop: 0x54383b,
-        trunkLen: 1.65, trunkRad: 0.22, maxDepth: 3, primarySplits: 4,
-        spread: 0.85, crook: 0.22, lift: 0.08,
-        sprigsPerTwig: 8, clusterSpread: 0.72, sprigScale: 1.20,
-        leafGeo: createBroadLeafSprigGeometry(0xd9669f, 0xffd1e8, 0.13, 0.21),
-        sway: 0.07
-      },
-      {
-        id: 2,
-        short: '3. Alpine Pine',
-        name: '3. Alpine Scots Pine',
-        sub: 'Tiered Limbs & Needle Fans',
-        accent: '#4ca65a',
-        pos: new THREE.Vector3(5.2, 0, -2.8),
-        type: 'PINE',
-        barkBase: 0x452d22, barkTop: 0x734b34,
+        id: 1, short: '2. Alpine Pine', name: '2. Alpine / Hill Pine', sub: 'Tiered Limbs & Needle Fans', accent: '#4ca65a',
+        type: 'PINE', barkBase: 0x452d22, barkTop: 0x734b34,
         leafGeo: createPineNeedleSprigGeometry(),
         sway: 0.04
       },
       {
-        id: 3,
-        short: '4. Weeping Willow',
-        name: '4. Weeping Willow',
-        sub: 'Arching Limbs & Hanging Curtains',
-        accent: '#8be04b',
-        pos: new THREE.Vector3(-5.2, 0, 2.8),
-        type: 'WILLOW',
-        barkBase: 0x383228, barkTop: 0x544b3c,
-        trunkLen: 1.95, trunkRad: 0.26, maxDepth: 2, primarySplits: 5,
-        spread: 0.82, crook: 0.22, lift: 0.14,
-        sprigsPerTwig: 6, clusterSpread: 0.85, sprigScale: 1.05,
-        leafGeo: createWillowCurtainGeometry(),
-        sway: 0.12
+        id: 2, short: '3. Royal Palm', name: '3. Aamby Royal Palm', sub: 'Green Crownshaft & Plumose Fronds', accent: '#5be068',
+        type: 'ROYAL_PALM', height: 4.9, lean: 0.12, frondCount: 18, crownshaft: true,
+        barkBase: 0x8c8a84, barkTop: 0xb5b2aa,
+        leafGeo: createPalmFrondGeometry({ len: 1.85, arch: 0.55, droop: 0.45, spanMax: 0.46, plumose: true, leafHex: 0x3b8f28, tipHex: 0x7cd145 }),
+        sway: 0.07
       },
       {
-        id: 4,
-        short: '5. Silver Birch',
-        name: '5. Autumn Silver Birch',
-        sub: 'White Multi-Trunks & Gold Leaves',
-        accent: '#f5b836',
-        pos: new THREE.Vector3(0.0, 0, 2.8),
+        id: 3, short: '4. Bottle Palm', name: '4. Bottle / Foxtail Palm', sub: 'Bulbous Trunk & Bushy Fronds', accent: '#7cd957',
+        type: 'BOTTLE_PALM', height: 3.7, lean: 0.1, frondCount: 14, crownshaft: true,
+        barkBase: 0x6e6961, barkTop: 0x999288,
+        leafGeo: createPalmFrondGeometry({ len: 1.55, arch: 0.52, droop: 0.42, spanMax: 0.40, plumose: true, leafHex: 0x47962b, tipHex: 0x96d959 }),
+        sway: 0.08
+      },
+      {
+        id: 4, short: '5. False Ashoka', name: '5. False Ashoka Spire', sub: 'Tall Conical Drooping Leaf Whorls', accent: '#45b853',
+        type: 'ASHOKA', barkBase: 0x4a423a, barkTop: 0x6b6156,
+        leafGeo: createAshokaDroopWhorlGeometry(),
+        sway: 0.05
+      },
+      {
+        id: 5, short: '6. Banyan Tree', name: '6. Sahyadri Banyan', sub: 'Aerial Prop Roots & Dense Canopy', accent: '#52ad42',
+        type: 'BROAD', aerialRoots: true, umbrella: true,
+        barkBase: 0x5c4c3c, barkTop: 0x806e5c,
+        trunkLen: 1.7, trunkRad: 0.36, maxDepth: 2, primarySplits: 5, spread: 0.95, crook: 0.2, lift: 0.02,
+        clustersPerTwig: 5, clusterSpread: 0.72, clusterScale: 1.45,
+        leafGeo: createLeafRosetteGeometry({ leafCount: 10, len: 0.38, width: 0.085, innerHex: 0x163d14, outerHex: 0x3b8728 }),
+        sway: 0.04
+      },
+      {
+        id: 6, short: '7. Gulmohar', name: '7. Gulmohar Flame Tree', sub: 'Feathery Canopy & Scarlet Blooms', accent: '#ff4b2b',
+        type: 'BROAD', umbrella: true,
+        barkBase: 0x54463a, barkTop: 0x756456,
+        trunkLen: 1.8, trunkRad: 0.25, maxDepth: 2, primarySplits: 5, spread: 0.92, crook: 0.18, lift: 0.03,
+        clustersPerTwig: 4, clusterSpread: 0.65, clusterScale: 1.25,
+        leafGeo: createUmbrellaFeatheryClusterGeometry({ leafHex: 0x3b7a24, tipHex: 0x6ec244, bloomHex: 0xff3614, bloomCenterHex: 0xffc229, bloomCount: 6 }),
+        sway: 0.06
+      },
+      {
+        id: 7, short: '8. Mango Tree', name: '8. Native Mango Tree', sub: 'Glossy Rosettes & Golden Mangoes', accent: '#f2b829',
         type: 'BROAD',
-        multiTrunk: 3,
-        barkBase: 0x99958e, barkTop: 0xe8e4dc,
-        trunkLen: 2.1, trunkRad: 0.12, maxDepth: 3, primarySplits: 3,
-        spread: 0.52, crook: 0.16, lift: 0.20,
-        sprigsPerTwig: 6, clusterSpread: 0.65, sprigScale: 1.05,
-        leafGeo: createBroadLeafSprigGeometry(0xd9681e, 0xf7cf3b, 0.12, 0.20),
+        barkBase: 0x3d2e22, barkTop: 0x5c4738,
+        trunkLen: 1.65, trunkRad: 0.28, maxDepth: 2, primarySplits: 5, spread: 0.78, crook: 0.18, lift: 0.10,
+        clustersPerTwig: 5, clusterSpread: 0.62, clusterScale: 1.32,
+        leafGeo: createLeafRosetteGeometry({ leafCount: 12, len: 0.40, width: 0.06, droop: 0.22, innerHex: 0x174214, outerHex: 0x458c27, fruitHex: 0xf2b522 }),
+        sway: 0.05
+      },
+      {
+        id: 8, short: '9. Jamun Tree', name: '9. Sahyadri Jamun', sub: 'Evergreen Crown & Purple Berries', accent: '#a854e8',
+        type: 'BROAD',
+        barkBase: 0x665e54, barkTop: 0x8a8075,
+        trunkLen: 1.8, trunkRad: 0.26, maxDepth: 2, primarySplits: 5, spread: 0.76, crook: 0.20, lift: 0.12,
+        clustersPerTwig: 5, clusterSpread: 0.64, clusterScale: 1.30,
+        leafGeo: createLeafRosetteGeometry({ leafCount: 10, len: 0.36, width: 0.075, droop: 0.14, innerHex: 0x143b1e, outerHex: 0x388542, fruitHex: 0x52187a }),
+        sway: 0.05
+      },
+      {
+        id: 9, short: '10. Rain Tree', name: '10. Giant Rain Tree', sub: 'Wide Shade Umbrella & Pink Blooms', accent: '#f78fc6',
+        type: 'BROAD', umbrella: true,
+        barkBase: 0x473a30, barkTop: 0x69594c,
+        trunkLen: 1.75, trunkRad: 0.32, maxDepth: 2, primarySplits: 5, spread: 1.05, crook: 0.16, lift: 0.02,
+        clustersPerTwig: 4, clusterSpread: 0.75, clusterScale: 1.35,
+        leafGeo: createUmbrellaFeatheryClusterGeometry({ leafHex: 0x265c1b, tipHex: 0x549e36, bloomHex: 0xff94cb, bloomCenterHex: 0xfff0f8, bloomCount: 4 }),
+        sway: 0.05
+      },
+      {
+        id: 10, short: '11. Bamboo', name: '11. Giant Bamboo Clump', sub: 'Ringed Green Canes & Leaf Sprays', accent: '#82d147',
+        type: 'BAMBOO',
+        barkBase: 0x3d6b24, barkTop: 0x7cb844,
+        leafGeo: createBambooLeafFanGeometry(),
         sway: 0.09
       },
       {
-        id: 5,
-        short: '6. Coconut Palm',
-        name: '6. Tropical Coconut Palm',
-        sub: 'Curved Ringed Trunk & Fronds',
-        accent: '#6ed446',
-        pos: new THREE.Vector3(5.2, 0, 2.8),
-        type: 'PALM',
-        barkBase: 0x594a3c, barkTop: 0x806e5c,
-        leafGeo: createPalmFrondGeometry(),
-        sway: 0.08
+        id: 11, short: '12. Frangipani', name: '12. Frangipani (Champa)', sub: 'Forked Branches & White Blossoms', accent: '#fff099',
+        type: 'BROAD',
+        barkBase: 0x7a7669, barkTop: 0x9c9888,
+        trunkLen: 1.25, trunkRad: 0.19, maxDepth: 2, primarySplits: 4, spread: 0.80, crook: 0.14, lift: 0.16,
+        clustersPerTwig: 2, clusterSpread: 0.25, clusterScale: 1.35,
+        leafGeo: createLeafRosetteGeometry({ leafCount: 9, len: 0.36, width: 0.075, droop: 0.05, arch: 0.12, innerHex: 0x255e1e, outerHex: 0x55a336, flowerHex: 0xfcfbf2, flowerCenterHex: 0xf7c91e }),
+        sway: 0.04
       }
-    ];
+    ].map(s => ({ ...s, pos: gridPos(s.id) }));
 
-    const barkMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0.0 });
-    const leafMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.0, side: THREE.DoubleSide });
+    const barkMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.0 });
+    const leafMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.60, metalness: 0.0, side: THREE.DoubleSide });
     const groundPadMat = new THREE.MeshStandardMaterial({ color: 0x2c3622, roughness: 0.95 });
 
     const btnList = document.getElementById('tree-buttons');
@@ -794,15 +950,14 @@
       group.position.copy(spec.pos);
       scene.add(group);
 
-      // Subtle grassy/mossy earth mound under each tree
-      const mound = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.55, 0.14, 28), groundPadMat);
+      const mound = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.6, 0.14, 28), groundPadMat);
       mound.position.y = 0.07;
       mound.receiveShadow = true;
       mound.userData.treeId = spec.id;
       group.add(mound);
       clickableMeshes.push(mound);
 
-      const { woodGeo, foliageSpots } = buildTreeData(spec, 1000 + spec.id * 137);
+      const { woodGeo, spots } = buildTreeGeometryAndSpots(spec, 1200 + spec.id * 173);
       const woodMesh = new THREE.Mesh(woodGeo, barkMat);
       woodMesh.castShadow = true;
       woodMesh.receiveShadow = true;
@@ -810,16 +965,15 @@
       group.add(woodMesh);
       clickableMeshes.push(woodMesh);
 
-      const leafMesh = new THREE.InstancedMesh(spec.leafGeo, leafMat, foliageSpots.length);
+      const leafMesh = new THREE.InstancedMesh(spec.leafGeo, leafMat, spots.length);
       leafMesh.castShadow = true;
       leafMesh.receiveShadow = true;
       group.add(leafMesh);
 
       const plaque = createPlaque(spec.name, spec.sub, spec.accent);
-      plaque.position.set(0, 0.18, 1.95);
+      plaque.position.set(0, 0.18, 2.05);
       group.add(plaque);
 
-      // N-Panel button
       const btn = document.createElement('button');
       btn.id = `btn-t${spec.id}`;
       btn.className = 'variant-btn';
@@ -827,7 +981,7 @@
       btn.innerHTML = `<span class="swatch" style="background:${spec.accent}"></span>${spec.short}`;
       btnList.appendChild(btn);
 
-      treeEntries.push({ spec, group, leafMesh, foliageSpots });
+      treeEntries.push({ spec, group, leafMesh, spots });
     });
 
     // --- State & Animation ---
@@ -838,11 +992,10 @@
     const dummy = new THREE.Object3D();
 
     function updateFoliage(timeSec = 0) {
-      treeEntries.forEach((entry) => {
-        const { spec, leafMesh, foliageSpots } = entry;
-        for (let i = 0; i < foliageSpots.length; i++) {
-          const f = foliageSpots[i];
-          const thresh = (i / foliageSpots.length) * 0.78;
+      treeEntries.forEach(({ spec, leafMesh, spots }) => {
+        for (let i = 0; i < spots.length; i++) {
+          const f = spots[i];
+          const thresh = (i / spots.length) * 0.78;
           const s = growth > thresh ? f.scale * Math.min(1, (growth - thresh) / 0.25) : 0;
           const sway = (s > 0 && windStrength > 0)
             ? Math.sin(timeSec * 1.8 + f.phase) * spec.sway * windStrength
@@ -865,11 +1018,11 @@
       }
       if (id === -1) {
         camAnim = { targetPos: defaultCamPos.clone(), targetLook: defaultTarget.clone() };
-        document.getElementById('overlay-obj').textContent = '(6) Real Sample Trees · Recursive Branching + Instanced Leaf Sprigs';
+        document.getElementById('overlay-obj').textContent = '(12) Trees · Coconut Palm, Alpine Pine + 10 Aamby Valley Species';
       } else {
         const s = treeSpecs[id];
         camAnim = {
-          targetPos: new THREE.Vector3(s.pos.x + 3.4, 3.3, s.pos.z + 5.6),
+          targetPos: new THREE.Vector3(s.pos.x + 3.4, 3.2, s.pos.z + 5.4),
           targetLook: new THREE.Vector3(s.pos.x, 2.2, s.pos.z)
         };
         document.getElementById('overlay-obj').textContent = `(1) ${s.name} · ${s.sub}`;
@@ -879,12 +1032,12 @@
     window.toggleGrow = () => {
       playing = !playing;
       if (playing && growth >= 0.99) growth = 0;
-      document.getElementById('btn-play').textContent = playing ? '⏸ Pause' : '▶ Bloom Leaves Over Time (4s)';
+      document.getElementById('btn-play').textContent = playing ? '⏸ Pause' : '▶ Bloom Foliage Over Time (4s)';
     };
 
     document.getElementById('growth-slider').addEventListener('input', (e) => {
       playing = false;
-      document.getElementById('btn-play').textContent = '▶ Bloom Leaves Over Time (4s)';
+      document.getElementById('btn-play').textContent = '▶ Bloom Foliage Over Time (4s)';
       growth = Number(e.target.value) / 100;
       document.getElementById('growth-label').textContent = `${Math.round(growth * 100)}%`;
     });
@@ -895,7 +1048,6 @@
       document.getElementById('wind-label').textContent = val === 0 ? 'Calm' : (val < 110 ? 'Gentle' : 'Strong');
     });
 
-    // Click tree to zoom
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downPos = { x: 0, y: 0 };
@@ -934,7 +1086,7 @@
         if (growth >= 1.0) {
           growth = 1.0;
           playing = false;
-          document.getElementById('btn-play').textContent = '▶ Bloom Leaves Over Time (4s)';
+          document.getElementById('btn-play').textContent = '▶ Bloom Foliage Over Time (4s)';
         }
         document.getElementById('growth-slider').value = Math.round(growth * 100);
         document.getElementById('growth-label').textContent = `${Math.round(growth * 100)}%`;
