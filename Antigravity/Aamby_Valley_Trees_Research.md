@@ -45,5 +45,19 @@
 
 ---
 
-## 4. Interactive 3D Showcase
-All **22 distinct trees** are live in **[trees.html](file:///c:/Users/Mayur/OneDrive/Desktop/Com/Antigravity/trees.html)**.
+## 4. Deep Jungle & Rainforest Trees Added (Trees 23–30, Total 30)
+| # | Tree | Botanical / Style | Key 3D Jungle Features |
+|---|---|---|---|
+| **23** | **Kapok Emergent Giant** | *Ceiba pentandra* | Huge flaring **plank buttress roots**, towering trunk, & **hanging liana vines**. |
+| **24** | **Strangler Fig** | *Ficus aurea* | Braided **latticed multi-stem trunk cage**, hanging vines, & dense canopy. |
+| **25** | **Stilt-Root Mangrove** | *Rhizophora* spp. | Stands on **arching prop/stilt roots** with glossy swamp-jungle rosettes. |
+| **26** | **Giant Tree Fern** | *Cyathea* spp. | Fibrous dark trunk crowned with **16 lacy arching fern fronds & coiled fiddleheads**. |
+| **27** | **Epiphyte Rainforest Giant** | *Bertholletia* / Jungle | Mossy trunk & limbs hosting **epiphytic bromeliads/orchids** & dark-jade canopy. |
+| **28** | **Jungle Candelabra Umbrella** | *Dracaena* / Umbrella | Tightly forked candelabra branches forming a dense spiky umbrella dome. |
+| **29** | **Bioluminescent Deep Jungle** | Fantasy / Cave Rainforest | Gnarled dark trunk draped in **glowing cyan-violet hanging vine tendrils**. |
+| **30** | **Giant Elephant-Ear Tree** | *Alocasia macrorrhizos* | Thick understory stem with **massive ribbed arrow-shaped jungle leaves**. |
+
+---
+
+## 5. Interactive 3D Showcase
+All **30 trees** (22 Aamby/Sahyadri/Tropical + 8 Deep Jungle) are live in **[trees.html](file:///c:/Users/Mayur/OneDrive/Desktop/Com/Antigravity/trees.html)**.
