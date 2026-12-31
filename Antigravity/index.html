@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WildGrass — Blender-Style 3D Viewport Preview (Cube &amp; Armour)</title>
+  <title>WildGrass — 6 Grass Variants Showcase (Blender-Style Viewport)</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
   <style>
     :root {
       --bg: #262626;
-      --panel: rgba(34, 34, 34, 0.92);
+      --panel: rgba(30, 32, 33, 0.92);
       --border: rgba(255, 255, 255, 0.12);
       --accent: #84cc72;
       --blender-orange: #e88935;
@@ -18,7 +18,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 50% 38%, #3c4246 0%, #232526 75%);
+      background: radial-gradient(circle at 50% 38%, #3c4246 0%, #202224 78%);
       color: var(--text);
       overflow: hidden;
       height: 100vh;
@@ -40,14 +40,16 @@
 
     .hud {
       position: fixed;
-      top: 16px;
-      right: 16px;
-      width: 305px;
+      top: 14px;
+      right: 14px;
+      width: 318px;
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
       background: var(--panel);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px;
+      padding: 15px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
       z-index: 10;
     }
@@ -68,21 +70,41 @@
       border: 1px solid rgba(232, 137, 53, 0.35);
     }
     .subtitle {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .section-label {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
-      margin: 12px 0 6px;
+      margin: 11px 0 6px;
     }
     .btn-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
+    }
+    .variant-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .variant-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+      font-size: 0.75rem;
+      padding: 7px 8px;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.35);
     }
     button {
       cursor: pointer;
@@ -91,7 +113,7 @@
       color: var(--text);
       border-radius: 7px;
       padding: 8px 9px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       transition: all 0.15s ease;
     }
@@ -106,12 +128,13 @@
       color: #18110b;
       border-color: var(--blender-orange);
     }
+    .full-btn { width: 100%; margin-bottom: 6px; }
     .dial-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 5px;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
     }
     .dial-val {
       font-weight: 700;
@@ -125,17 +148,17 @@
     }
     .play-btn {
       width: 100%;
-      margin-top: 8px;
+      margin-top: 6px;
       background: linear-gradient(135deg, #62b658, #9be070);
       color: #09130a;
       border: none;
     }
     .play-btn:hover { filter: brightness(1.07); }
     .meta {
-      margin-top: 11px;
-      padding-top: 10px;
+      margin-top: 10px;
+      padding-top: 9px;
       border-top: 1px solid rgba(255,255,255,0.08);
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--muted);
       line-height: 1.45;
     }
@@ -153,7 +176,7 @@
       bottom: 14px;
       font-size: 0.76rem;
       color: #cccccc;
-      background: rgba(30, 30, 30, 0.82);
+      background: rgba(30, 30, 30, 0.84);
       padding: 7px 11px;
       border-radius: 7px;
       border: 1px solid var(--border);
@@ -164,44 +187,48 @@
   <div id="canvas-container"></div>
 
   <div class="viewport-overlay">
-    <div>User Perspective · <span class="hl">Blender-Style Viewport</span></div>
-    <div id="overlay-obj">(1) DemoObject (Cube) · WildGrass</div>
+    <div>User Perspective · <span class="hl">Blender-Style 6-Cube Showcase</span></div>
+    <div id="overlay-obj">(6) Cubes · All WildGrass Variants</div>
   </div>
 
   <aside class="hud">
-    <h1>WildGrass <span class="badge">N-Panel</span></h1>
-    <div class="subtitle">Curved blades, seed heads, petaled flowers &amp; crevice moss</div>
+    <h1>WildGrass <span class="badge">6 Variants</span></h1>
+    <div class="subtitle">6 distinct procedural grass species across 6 Blender Cubes</div>
 
-    <div class="section-label">Object</div>
-    <div class="btn-grid">
-      <button id="btn-cube" class="active-orange" onclick="setSubject('CUBE')">Cube (Default)</button>
-      <button id="btn-armour" onclick="setSubject('ARMOUR')">Armour Bust</button>
+    <div class="section-label">Camera Focus (Click Cube or Button)</div>
+    <button id="btn-focus-all" class="full-btn active-orange" onclick="focusCube(-1)">Show All 6 Cubes</button>
+    <div class="variant-list">
+      <button id="btn-c0" class="variant-btn" onclick="focusCube(0)"><span class="swatch" style="background:#74b83b"></span>1. Meadow</button>
+      <button id="btn-c1" class="variant-btn" onclick="focusCube(1)"><span class="swatch" style="background:#e06a3b"></span>2. Pampas</button>
+      <button id="btn-c2" class="variant-btn" onclick="focusCube(2)"><span class="swatch" style="background:#7ad4f0"></span>3. Arctic</button>
+      <button id="btn-c3" class="variant-btn" onclick="focusCube(3)"><span class="swatch" style="background:#2effb9"></span>4. Biolume</button>
+      <button id="btn-c4" class="variant-btn" onclick="focusCube(4)"><span class="swatch" style="background:#f2c144"></span>5. Wheat</button>
+      <button id="btn-c5" class="variant-btn" onclick="focusCube(5)"><span class="swatch" style="background:#9d6cff"></span>6. Fern</button>
     </div>
 
-    <div class="section-label">Preset</div>
+    <div class="section-label">Layer Mode</div>
     <div class="btn-grid">
-      <button id="btn-meadow" class="active" onclick="setPreset('MEADOW')">Meadow (Grass)</button>
-      <button id="btn-oldwall" onclick="setPreset('OLD_WALL')">Old Wall (Moss)</button>
+      <button id="btn-mode-grass" class="active" onclick="setLayerMode('GRASS')">Grass Variants</button>
+      <button id="btn-mode-moss" onclick="setLayerMode('MOSS')">Old Wall Moss</button>
     </div>
 
     <div class="section-label">Growth Ring (Press <span class="kbd">V</span> + Move Mouse)</div>
     <div class="dial-row">
       <span>Growth</span>
-      <span class="dial-val" id="growth-label">90% · Frame 108/120</span>
+      <span class="dial-val" id="growth-label">92% · Frame 110/120</span>
     </div>
-    <input id="growth-slider" type="range" min="0" max="100" value="90" />
+    <input id="growth-slider" type="range" min="0" max="100" value="92" />
 
     <div class="section-label">Motion</div>
     <button class="play-btn" id="btn-play" onclick="toggleGrowOverTime()">▶ Grow Over Time (120 Frames / 4s)</button>
 
-    <div class="meta">
-      • <b>Meadow:</b> 5-segment arched grass blades, tall seed heads, petaled daisies &amp; buttercups with wind sway.<br/>
-      • <b>Old Wall:</b> Dense multi-tone moss cushions &amp; spore stalks filling corners/joints first.<br/>
-      • LMB drag to orbit · Scroll to zoom · <span class="kbd">V</span> for live dial.
+    <div class="meta" id="variant-desc">
+      <b>All 6 Variants Active:</b><br/>
+      1. Meadow · 2. Crimson Pampas · 3. Arctic Blue Fescue · 4. Alien Biolume · 5. Golden Wheat &amp; Poppy · 6. Tropical Fern &amp; Lavender.
     </div>
   </aside>
 
-  <div class="footer-note" id="status-note">Drag to orbit 3D view · Press <b>V</b> for live mouse dial</div>
+  <div class="footer-note" id="status-note">Click any Cube to zoom in · Drag to orbit · Press <b>V</b> for live mouse dial</div>
 
   <script type="importmap">
     {
@@ -218,8 +245,10 @@
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(3.2, 2.7, 3.6);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+    const defaultCamPos = new THREE.Vector3(0.0, 6.2, 9.6);
+    const defaultTarget = new THREE.Vector3(0.0, 0.3, 0.2);
+    camera.position.copy(defaultCamPos);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -227,39 +256,42 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.06;
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 0.55, 0);
+    controls.target.copy(defaultTarget);
     controls.enableDamping = true;
 
+    // Smooth camera glide state
+    let camAnim = null;
+
     // Blender-style hemisphere + sun lighting
-    scene.add(new THREE.HemisphereLight(0xcfe0f5, 0x2b3328, 0.95));
-    const sun = new THREE.DirectionalLight(0xfff1d6, 2.6);
-    sun.position.set(4.5, 8.0, 3.8);
+    scene.add(new THREE.HemisphereLight(0xd4e4f7, 0x262b26, 0.95));
+    const sun = new THREE.DirectionalLight(0xfff1d6, 2.55);
+    sun.position.set(7.5, 12.0, 6.5);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.near = 1;
-    sun.shadow.camera.far = 20;
-    const d = 3.5;
-    sun.shadow.camera.left = -d;
-    sun.shadow.camera.right = d;
-    sun.shadow.camera.top = d;
-    sun.shadow.camera.bottom = -d;
+    sun.shadow.camera.far = 32;
+    const sd = 8.0;
+    sun.shadow.camera.left = -sd;
+    sun.shadow.camera.right = sd;
+    sun.shadow.camera.top = sd;
+    sun.shadow.camera.bottom = -sd;
     sun.shadow.bias = -0.0005;
     scene.add(sun);
 
-    const rim = new THREE.DirectionalLight(0x8bb8e8, 0.65);
-    rim.position.set(-4, 3, -4);
+    const rim = new THREE.DirectionalLight(0x88b8f0, 0.7);
+    rim.position.set(-7, 4, -6);
     scene.add(rim);
 
     // Blender-style floor grid + X (red) and Y (green) axes
-    const grid = new THREE.GridHelper(16, 16, 0x525252, 0x3b3b3b);
+    const grid = new THREE.GridHelper(24, 24, 0x525252, 0x383838);
     grid.position.y = -1.0;
     scene.add(grid);
 
-    const axisLen = 8;
+    const axisLen = 12;
     scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(-axisLen, -0.998, 0), new THREE.Vector3(axisLen, -0.998, 0)
     ]), new THREE.LineBasicMaterial({ color: 0xb84a4a })));
@@ -267,90 +299,77 @@
       new THREE.Vector3(0, -0.998, -axisLen), new THREE.Vector3(0, -0.998, axisLen)
     ]), new THREE.LineBasicMaterial({ color: 0x54a84a })));
 
-    // --- Subject 1: Blender Default Cube ---
-    const cubeGroup = new THREE.Group();
-    const cubeMat = new THREE.MeshStandardMaterial({ color: 0x8f969c, roughness: 0.62, metalness: 0.04 });
-    const cubeMesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), cubeMat);
-    cubeMesh.castShadow = true;
-    cubeMesh.receiveShadow = true;
-    cubeGroup.add(cubeMesh);
+    // --- Helper: Canvas Label Plaque on Floor in front of each Cube ---
+    function createLabelSprite(title, sub, accentHex) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
 
-    const outline = new THREE.LineSegments(
-      new THREE.EdgesGeometry(cubeMesh.geometry),
-      new THREE.LineBasicMaterial({ color: 0xe88935, transparent: true, opacity: 0.55 })
-    );
-    cubeGroup.add(outline);
-    scene.add(cubeGroup);
+      ctx.fillStyle = 'rgba(22, 24, 26, 0.88)';
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(12, 12, 488, 104, 18);
+      ctx.fill();
+      ctx.stroke();
 
-    // --- Subject 2: Knight Armour Bust ---
-    const armourGroup = new THREE.Group();
-    armourGroup.visible = false;
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0x586068, metalness: 0.82, roughness: 0.36 });
+      ctx.fillStyle = accentHex;
+      ctx.font = 'bold 34px Segoe UI, sans-serif';
+      ctx.fillText(title, 34, 58);
 
-    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 0.35, 28), steelMat);
-    plinth.position.y = -0.825;
-    plinth.castShadow = plinth.receiveShadow = true;
-    armourGroup.add(plinth);
+      ctx.fillStyle = '#cfcfcf';
+      ctx.font = '24px Segoe UI, sans-serif';
+      ctx.fillText(sub, 34, 96);
 
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.48, 0.46, 24), steelMat);
-    torso.position.y = -0.44;
-    torso.castShadow = torso.receiveShadow = true;
-    armourGroup.add(torso);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.44), mat);
+      mesh.rotation.x = -Math.PI / 2.6;
+      return mesh;
+    }
 
-    [-1, 1].forEach(side => {
-      const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.30, 20, 14), steelMat);
-      pauldron.scale.set(1.15, 0.7, 0.9);
-      pauldron.position.set(side * 0.44, -0.32, 0);
-      pauldron.rotation.z = -side * 0.35;
-      pauldron.castShadow = pauldron.receiveShadow = true;
-      armourGroup.add(pauldron);
-    });
+    // --- Geometry Builders for 6 Completely Different Grass Species ---
 
-    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.27, 24, 18), steelMat);
-    helmet.scale.set(0.88, 1.15, 1.0);
-    helmet.position.y = 0.04;
-    helmet.castShadow = helmet.receiveShadow = true;
-    armourGroup.add(helmet);
-    scene.add(armourGroup);
-
-    // --- Procedural Realistic Geometries ---
-    // 1. Curved 5-segment tapered grass blade with root-to-tip vertex color gradient
-    function createCurvedBladeGeometry(height = 0.38, baseWidth = 0.022, bend = 0.11) {
-      const segs = 5;
+    // 1. Curved Tapered Blade (shared builder with custom curve/twist/colors)
+    function createBladeGeometry({
+      height = 0.38, baseWidth = 0.024, bend = 0.12, twist = 0.0, sWave = 0.0,
+      rootHex = 0x284718, midHex = 0x5a8c2a, tipHex = 0xa6bd46, segs = 5
+    }) {
       const positions = [];
       const colors = [];
       const indices = [];
-
-      const rootColor = new THREE.Color(0x284718);
-      const midColor = new THREE.Color(0x5a8c2a);
-      const tipColor = new THREE.Color(0xa6bd46);
+      const cRoot = new THREE.Color(rootHex);
+      const cMid = new THREE.Color(midHex);
+      const cTip = new THREE.Color(tipHex);
 
       for (let i = 0; i <= segs; i++) {
         const t = i / segs;
         const w = baseWidth * (1 - Math.pow(t, 1.35)) * 0.5;
         const y = t * height;
-        const z = Math.pow(t, 1.9) * bend;
+        const z = Math.pow(t, 1.85) * bend + Math.sin(t * Math.PI * 2) * sWave;
+        const ang = t * twist;
+        const cos = Math.cos(ang), sin = Math.sin(ang);
 
         const c = t < 0.55
-          ? rootColor.clone().lerp(midColor, t / 0.55)
-          : midColor.clone().lerp(tipColor, (t - 0.55) / 0.45);
+          ? cRoot.clone().lerp(cMid, t / 0.55)
+          : cMid.clone().lerp(cTip, (t - 0.55) / 0.45);
 
         if (i < segs) {
-          positions.push(-w, y, z, w, y, z);
+          positions.push(-w * cos, y, z - w * sin, w * cos, y, z + w * sin);
           colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
         } else {
           positions.push(0, y, z);
           colors.push(c.r, c.g, c.b);
         }
       }
-
       for (let i = 0; i < segs - 1; i++) {
         const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
         indices.push(a, b, c, b, d, c);
       }
-      const lastPair = (segs - 1) * 2;
-      const tipIdx = segs * 2;
-      indices.push(lastPair, lastPair + 1, tipIdx);
+      const lp = (segs - 1) * 2, tip = segs * 2;
+      indices.push(lp, lp + 1, tip);
 
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -360,25 +379,17 @@
       return geo;
     }
 
-    // 2. Tall slender grass seed head stalk (like WildGrass MG Seed Heads)
+    // 2. Meadow Seed Head Stalk
     function createSeedHeadGeometry() {
-      const geo = new THREE.BufferGeometry();
-      const positions = [];
-      const colors = [];
-      const indices = [];
-
-      // Stalk (thin prism)
-      const h = 0.52;
-      const w = 0.004;
+      const positions = [], colors = [], indices = [];
       const stalkCol = new THREE.Color(0x6c8738);
-      const seedCol = new THREE.Color(0xd2c478);
-
-      const segs = 5;
+      const seedCol = new THREE.Color(0xd9cb7a);
+      const segs = 5, h = 0.52, w = 0.004;
       for (let i = 0; i <= segs; i++) {
         const t = i / segs;
         const y = t * h;
-        const z = Math.pow(t, 2.0) * 0.10;
-        const sw = i >= 3 ? w * 2.8 * (1 - (t - 0.6) * 1.4) : w;
+        const z = Math.pow(t, 2.0) * 0.11;
+        const sw = i >= 3 ? w * 2.8 * (1 - (t - 0.6) * 1.35) : w;
         const c = i >= 3 ? seedCol : stalkCol;
         positions.push(-sw, y, z, sw, y, z);
         colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
@@ -387,6 +398,7 @@
         const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
         indices.push(a, b, c, b, d, c);
       }
+      const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
       geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
       geo.setIndex(indices);
@@ -394,17 +406,245 @@
       return geo;
     }
 
-    // 3. Detailed flower geometry (stem + center disc + ring of petals via vertex colors)
-    function createFlowerGeometry(petalCount, petalColorHex, centerColorHex, stemHeight, petalRadius, cupLift = 0.0) {
-      const positions = [];
-      const colors = [];
-      const indices = [];
+    // 3. Feathery Pampas Plume (crossed fluffy serrated plume planes on tall reed stalk)
+    function createPampasPlumeGeometry() {
+      const positions = [], colors = [], indices = [];
+      const stalkCol = new THREE.Color(0x7a4b2a);
+      const plumeBase = new THREE.Color(0xd98f6c);
+      const plumeTip = new THREE.Color(0xf7e6d0);
 
+      const addPlane = (rotY) => {
+        const cos = Math.cos(rotY), sin = Math.sin(rotY);
+        const segs = 7, h = 0.64;
+        const startIdx = positions.length / 3;
+        for (let i = 0; i <= segs; i++) {
+          const t = i / segs;
+          const y = t * h;
+          const bendZ = Math.pow(t, 2.1) * 0.18;
+          // Narrow stalk until t=0.45, then lush feathery plume
+          let w = 0.005;
+          if (t >= 0.42) {
+            const pt = (t - 0.42) / 0.58;
+            w = 0.042 * Math.sin(pt * Math.PI) + 0.005;
+          }
+          const c = t < 0.42 ? stalkCol : plumeBase.clone().lerp(plumeTip, (t - 0.42) / 0.58);
+          positions.push(-w * cos, y, bendZ - w * sin, w * cos, y, bendZ + w * sin);
+          colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+        }
+        for (let i = 0; i < segs; i++) {
+          const a = startIdx + i * 2, b = startIdx + i * 2 + 1, c = startIdx + i * 2 + 2, d = startIdx + i * 2 + 3;
+          indices.push(a, b, c, b, d, c);
+        }
+      };
+      addPlane(0);
+      addPlane(Math.PI / 2);
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // 4. Radiating Spiky Blue Fescue Cluster (5 stiff splayed needles per instance)
+    function createFescueTuftGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cBase = new THREE.Color(0x284e66);
+      const cMid = new THREE.Color(0x639cb8);
+      const cTip = new THREE.Color(0xdcf5ff);
+
+      const spikes = 5;
+      for (let s = 0; s < spikes; s++) {
+        const ang = (s / spikes) * Math.PI * 2 + 0.3;
+        const tilt = 0.16 + (s % 2) * 0.08;
+        const h = 0.24 + (s % 2) * 0.06;
+        const dx = Math.cos(ang), dz = Math.sin(ang);
+        const px = -dz * 0.006, pz = dx * 0.006;
+
+        const base = positions.length / 3;
+        const segs = 3;
+        for (let i = 0; i <= segs; i++) {
+          const t = i / segs;
+          const r = t * tilt;
+          const y = t * h;
+          const w = 1 - t * 0.9;
+          const c = t < 0.5 ? cBase.clone().lerp(cMid, t * 2) : cMid.clone().lerp(cTip, (t - 0.5) * 2);
+          if (i < segs) {
+            positions.push(dx * r - px * w, y, dz * r - pz * w, dx * r + px * w, y, dz * r + pz * w);
+            colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+          } else {
+            positions.push(dx * r, y, dz * r);
+            colors.push(c.r, c.g, c.b);
+          }
+        }
+        for (let i = 0; i < segs - 1; i++) {
+          const a = base + i * 2, b = base + i * 2 + 1, c = base + i * 2 + 2, d = base + i * 2 + 3;
+          indices.push(a, b, c, b, d, c);
+        }
+        const lp = base + (segs - 1) * 2, tip = base + segs * 2;
+        indices.push(lp, lp + 1, tip);
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // 5. Bioluminescent Spore Pod on Curved Tendril Stalk
+    function createBiolumePodGeometry() {
+      const positions = [], colors = [], indices = [];
+      const stalkCol = new THREE.Color(0x2d184a);
+      const bulbCol = new THREE.Color(0xff4fd8);
+      const glowCol = new THREE.Color(0x52ffdf);
+
+      // Curved stalk
+      const segs = 4, h = 0.34, w = 0.005;
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const y = t * h;
+        const z = Math.sin(t * Math.PI) * 0.05;
+        positions.push(-w, y, z, w, y, z);
+        colors.push(stalkCol.r, stalkCol.g, stalkCol.b, stalkCol.r, stalkCol.g, stalkCol.b);
+      }
+      for (let i = 0; i < segs; i++) {
+        const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
+        indices.push(a, b, c, b, d, c);
+      }
+
+      // Octahedral glowing fruiting orb at tip
+      const ox = 0, oy = h + 0.018, oz = 0, r = 0.026;
+      const top = positions.length / 3;
+      positions.push(ox, oy + r * 1.3, oz); colors.push(glowCol.r, glowCol.g, glowCol.b);
+      const bot = positions.length / 3;
+      positions.push(ox, oy - r * 1.1, oz); colors.push(bulbCol.r, bulbCol.g, bulbCol.b);
+      const ringStart = positions.length / 3;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        positions.push(ox + Math.cos(a) * r, oy, oz + Math.sin(a) * r);
+        const col = i % 2 === 0 ? glowCol : bulbCol;
+        colors.push(col.r, col.g, col.b);
+      }
+      for (let i = 0; i < 6; i++) {
+        const next = (i + 1) % 6;
+        indices.push(top, ringStart + i, ringStart + next);
+        indices.push(bot, ringStart + next, ringStart + i);
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // 6. Drooping Golden Wheat Ear
+    function createWheatEarGeometry() {
+      const positions = [], colors = [], indices = [];
+      const stalkCol = new THREE.Color(0x9e7d2c);
+      const grainCol = new THREE.Color(0xf2ca52);
+      const awnCol = new THREE.Color(0xfae89e);
+
+      const segs = 7, h = 0.54;
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const y = t * h - Math.pow(Math.max(0, t - 0.5), 2) * 0.25;
+        const z = Math.pow(t, 2.2) * 0.16;
+        const w = t < 0.5 ? 0.004 : (t < 0.92 ? 0.020 * Math.sin(((t - 0.5) / 0.45) * Math.PI) + 0.005 : 0.002);
+        const c = t < 0.5 ? stalkCol : (t < 0.88 ? grainCol : awnCol);
+        positions.push(-w, y, z, w, y, z);
+        colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+      }
+      for (let i = 0; i < segs; i++) {
+        const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
+        indices.push(a, b, c, b, d, c);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // 7. Tropical Broadleaf Pinnate Fern Frond (arching frond with serrated silhouette)
+    function createFernFrondGeometry() {
+      const positions = [], colors = [], indices = [];
+      const cBase = new THREE.Color(0x133d20);
+      const cMid = new THREE.Color(0x28803d);
+      const cTip = new THREE.Color(0x73c957);
+
+      const segs = 8, len = 0.44;
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const y = Math.sin(t * Math.PI * 0.65) * 0.24;
+        const z = t * len;
+        // Serrated fern leaflet silhouette
+        const env = Math.sin(Math.pow(t, 0.7) * Math.PI);
+        const serration = i % 2 === 0 ? 1.0 : 0.58;
+        const w = 0.075 * env * serration + 0.004;
+        const c = t < 0.5 ? cBase.clone().lerp(cMid, t * 2) : cMid.clone().lerp(cTip, (t - 0.5) * 2);
+        positions.push(-w, y + 0.02, z, w, y + 0.02, z);
+        colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+      }
+      for (let i = 0; i < segs; i++) {
+        const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
+        indices.push(a, b, c, b, d, c);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // 8. Tall Lavender Flower Spike
+    function createLavenderSpikeGeometry() {
+      const positions = [], colors = [], indices = [];
+      const stemCol = new THREE.Color(0x476b4a);
+      const lavDark = new THREE.Color(0x6d3cc2);
+      const lavLight = new THREE.Color(0xc299ff);
+
+      const addTier = (rotY) => {
+        const cos = Math.cos(rotY), sin = Math.sin(rotY);
+        const segs = 6, h = 0.44;
+        const base = positions.length / 3;
+        for (let i = 0; i <= segs; i++) {
+          const t = i / segs;
+          const y = t * h;
+          const w = t < 0.55 ? 0.004 : 0.022 * Math.sin(((t - 0.52) / 0.48) * Math.PI) + 0.004;
+          const c = t < 0.55 ? stemCol : lavDark.clone().lerp(lavLight, (t - 0.55) / 0.45);
+          positions.push(-w * cos, y, -w * sin, w * cos, y, w * sin);
+          colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
+        }
+        for (let i = 0; i < segs; i++) {
+          const a = base + i * 2, b = base + i * 2 + 1, c = base + i * 2 + 2, d = base + i * 2 + 3;
+          indices.push(a, b, c, b, d, c);
+        }
+      };
+      addTier(0);
+      addTier(Math.PI / 2);
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // 9. Petaled Flower Builder (Daisy, Buttercup, Arctic Star, Red Poppy)
+    function createFlowerGeometry(petalCount, petalHex, centerHex, stemHeight, petalRadius, cupLift = 0.0, pointed = false) {
+      const positions = [], colors = [], indices = [];
       const stemCol = new THREE.Color(0x3f6b22);
-      const centerCol = new THREE.Color(centerColorHex);
-      const petalCol = new THREE.Color(petalColorHex);
+      const centerCol = new THREE.Color(centerHex);
+      const petalCol = new THREE.Color(petalHex);
 
-      // Thin curved stem (2 crossed quads)
       const addQuad = (p0, p1, p2, p3, col) => {
         const base = positions.length / 3;
         [p0, p1, p2, p3].forEach(p => {
@@ -414,11 +654,10 @@
         indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
       };
 
-      const sw = 0.005;
+      const sw = 0.0045;
       addQuad([-sw, 0, 0], [sw, 0, 0], [sw, stemHeight, 0.015], [-sw, stemHeight, 0.015], stemCol);
       addQuad([0, 0, -sw], [0, 0, sw], [0, stemHeight, 0.015 + sw], [0, stemHeight, 0.015 - sw], stemCol);
 
-      // Center disc
       const cx = 0, cy = stemHeight + 0.003, cz = 0.015;
       const cr = petalRadius * 0.34;
       const cIdx = positions.length / 3;
@@ -433,20 +672,19 @@
         indices.push(cIdx, cIdx + 1 + i, cIdx + 1 + ((i + 1) % 8));
       }
 
-      // Petals around center
       for (let i = 0; i < petalCount; i++) {
         const a = (i / petalCount) * Math.PI * 2;
         const cos = Math.cos(a), sin = Math.sin(a);
-        const px = -sin * (petalRadius * 0.22);
-        const pz = cos * (petalRadius * 0.22);
+        const px = -sin * (petalRadius * 0.24);
+        const pz = cos * (petalRadius * 0.24);
         const innerR = cr * 0.85;
         const outerR = petalRadius;
 
         addQuad(
-          [cx + cos * innerR - px * 0.5, cy, cz + sin * innerR - pz * 0.5],
-          [cx + cos * innerR + px * 0.5, cy, cz + sin * innerR + pz * 0.5],
-          [cx + cos * outerR + px, cy + cupLift, cz + sin * outerR + pz],
-          [cx + cos * outerR - px, cy + cupLift, cz + sin * outerR - pz],
+          [cx + cos * innerR - px * 0.55, cy, cz + sin * innerR - pz * 0.55],
+          [cx + cos * innerR + px * 0.55, cy, cz + sin * innerR + pz * 0.55],
+          [cx + cos * outerR + px * (pointed ? 0.15 : 1.0), cy + cupLift, cz + sin * outerR + pz * (pointed ? 0.15 : 1.0)],
+          [cx + cos * outerR - px * (pointed ? 0.15 : 1.0), cy + cupLift, cz + sin * outerR - pz * (pointed ? 0.15 : 1.0)],
           petalCol
         );
       }
@@ -459,22 +697,19 @@
       return geo;
     }
 
-    // 4. Organic flattened moss cushion tuft
+    // 10. Organic Moss Cushion Tuft (for Old Wall mode)
     function createMossTuftGeometry() {
       const geo = new THREE.IcosahedronGeometry(0.055, 2);
       const pos = geo.attributes.position;
       const colors = [];
       const darkBase = new THREE.Color(0x1f3d16);
       const brightTop = new THREE.Color(0x52802d);
-
       for (let i = 0; i < pos.count; i++) {
         let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-        // Subtle organic bumpiness + flatten bottom
         const n = 1 + 0.22 * Math.sin(x * 80) * Math.cos(z * 80);
         x *= n; z *= n;
         y = y > 0 ? y * 0.55 * n : y * 0.15;
         pos.setXYZ(i, x, y, z);
-
         const t = Math.max(0, Math.min(1, (y + 0.01) / 0.045));
         const c = darkBase.clone().lerp(brightTop, t);
         colors.push(c.r, c.g, c.b);
@@ -484,250 +719,293 @@
       return geo;
     }
 
-    // --- Instanced Meshes ---
-    const GRASS_COUNT = 5200;
-    const SEED_COUNT = 750;
-    const DAISY_COUNT = 240;
-    const BUTTERCUP_COUNT = 220;
-    const MOSS_COUNT = 2600;
+    // --- Variant Definitions (6 Cubes in 3x2 Blender Showcase) ---
+    const cubeVariants = [
+      {
+        id: 0,
+        name: '1. Classic Meadow',
+        sub: 'Grass + Daisies & Buttercups',
+        accent: '#74b83b',
+        pos: new THREE.Vector3(-3.3, 0, -1.8),
+        soilColor: 0x26291c,
+        cubeTint: 0x90969c,
+        grassCount: 2500,
+        accentCount: 340,
+        flower1Count: 110,
+        flower2Count: 100,
+        grassGeo: createBladeGeometry({ height: 0.36, baseWidth: 0.022, bend: 0.11, rootHex: 0x284718, midHex: 0x5a8c2a, tipHex: 0xa6bd46 }),
+        accentGeo: createSeedHeadGeometry(),
+        flower1Geo: createFlowerGeometry(9, 0xf7f5ec, 0xe8b923, 0.25, 0.036, 0.002),
+        flower2Geo: createFlowerGeometry(5, 0xf5c418, 0xc78908, 0.21, 0.028, 0.009),
+        sway: 0.08
+      },
+      {
+        id: 1,
+        name: '2. Crimson Pampas',
+        sub: 'Autumn Reeds & Feathery Plumes',
+        accent: '#e06a3b',
+        pos: new THREE.Vector3(0.0, 0, -1.8),
+        soilColor: 0x3b261c,
+        cubeTint: 0x8c8580,
+        grassCount: 2200,
+        accentCount: 320,
+        flower1Count: 0,
+        flower2Count: 0,
+        grassGeo: createBladeGeometry({ height: 0.44, baseWidth: 0.020, bend: 0.17, rootHex: 0x421a14, midHex: 0xa33f24, tipHex: 0xe3843b }),
+        accentGeo: createPampasPlumeGeometry(),
+        sway: 0.12
+      },
+      {
+        id: 2,
+        name: '3. Arctic Blue Fescue',
+        sub: 'Frost Tufts & Alpine Stars',
+        accent: '#7ad4f0',
+        pos: new THREE.Vector3(3.3, 0, -1.8),
+        soilColor: 0x232d36,
+        cubeTint: 0x8e9aa6,
+        grassCount: 1500,
+        accentCount: 0,
+        flower1Count: 130,
+        flower2Count: 0,
+        grassGeo: createFescueTuftGeometry(),
+        flower1Geo: createFlowerGeometry(6, 0xdaf6ff, 0x72c5e8, 0.18, 0.032, 0.004, true),
+        sway: 0.04
+      },
+      {
+        id: 3,
+        name: '4. Alien Biolume',
+        sub: 'Spiral Tendrils & Glowing Spores',
+        accent: '#2effb9',
+        pos: new THREE.Vector3(-3.3, 0, 1.8),
+        soilColor: 0x181326,
+        cubeTint: 0x626675,
+        grassCount: 2100,
+        accentCount: 260,
+        flower1Count: 0,
+        flower2Count: 0,
+        grassGeo: createBladeGeometry({ height: 0.40, baseWidth: 0.024, bend: 0.09, twist: 2.2, sWave: 0.045, rootHex: 0x0b2c36, midHex: 0x158f7c, tipHex: 0x3dffbe, segs: 6 }),
+        accentGeo: createBiolumePodGeometry(),
+        emissiveAccent: true,
+        sway: 0.10
+      },
+      {
+        id: 4,
+        name: '5. Golden Wheat',
+        sub: 'Drooping Grain & Wild Poppies',
+        accent: '#f2c144',
+        pos: new THREE.Vector3(0.0, 0, 1.8),
+        soilColor: 0x3d301d,
+        cubeTint: 0x999286,
+        grassCount: 1900,
+        accentCount: 420,
+        flower1Count: 115,
+        flower2Count: 0,
+        grassGeo: createBladeGeometry({ height: 0.34, baseWidth: 0.020, bend: 0.14, rootHex: 0x5c471b, midHex: 0xc4952b, tipHex: 0xf5d66b }),
+        accentGeo: createWheatEarGeometry(),
+        flower1Geo: createFlowerGeometry(4, 0xd91e2a, 0x151515, 0.28, 0.044, 0.014),
+        sway: 0.10
+      },
+      {
+        id: 5,
+        name: '6. Tropical Fern',
+        sub: 'Broadleaf Fronds & Lavender',
+        accent: '#9d6cff',
+        pos: new THREE.Vector3(3.3, 0, 1.8),
+        soilColor: 0x1b2416,
+        cubeTint: 0x7e877d,
+        grassCount: 1150,
+        accentCount: 280,
+        flower1Count: 0,
+        flower2Count: 0,
+        grassGeo: createFernFrondGeometry(),
+        accentGeo: createLavenderSpikeGeometry(),
+        sway: 0.07
+      }
+    ];
 
-    const grassMat = new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 0.72, metalness: 0.0, side: THREE.DoubleSide
+    // --- Shared Materials ---
+    const floraMat = new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: 0.68, metalness: 0.0, side: THREE.DoubleSide
     });
-    const grassMesh = new THREE.InstancedMesh(createCurvedBladeGeometry(), grassMat, GRASS_COUNT);
-    grassMesh.castShadow = true;
-    grassMesh.receiveShadow = true;
-    scene.add(grassMesh);
-
-    const seedMat = new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 0.75, side: THREE.DoubleSide
+    const biolumeMat = new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: 0.35, metalness: 0.05, emissive: new THREE.Color(0x143832), emissiveIntensity: 0.75, side: THREE.DoubleSide
     });
-    const seedMesh = new THREE.InstancedMesh(createSeedHeadGeometry(), seedMat, SEED_COUNT);
-    seedMesh.castShadow = true;
-    scene.add(seedMesh);
-
     const flowerMat = new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 0.55, side: THREE.DoubleSide
+      vertexColors: true, roughness: 0.52, side: THREE.DoubleSide
     });
-    const daisyMesh = new THREE.InstancedMesh(
-      createFlowerGeometry(9, 0xf7f5ec, 0xe8b923, 0.24, 0.036, 0.002),
-      flowerMat, DAISY_COUNT
-    );
-    daisyMesh.castShadow = true;
-    scene.add(daisyMesh);
-
-    const buttercupMesh = new THREE.InstancedMesh(
-      createFlowerGeometry(5, 0xf5c418, 0xc78908, 0.21, 0.028, 0.009),
-      flowerMat, BUTTERCUP_COUNT
-    );
-    buttercupMesh.castShadow = true;
-    scene.add(buttercupMesh);
-
     const mossMat = new THREE.MeshStandardMaterial({
       vertexColors: true, roughness: 0.92, metalness: 0.0
     });
-    const mossMesh = new THREE.InstancedMesh(createMossTuftGeometry(), mossMat, MOSS_COUNT);
-    mossMesh.castShadow = true;
-    mossMesh.receiveShadow = true;
-    scene.add(mossMesh);
+    const mossGeo = createMossTuftGeometry();
 
-    // Organic dark soil/moss underlay on Cube top when Meadow/OldWall grows
-    const soilPatchMat = new THREE.MeshStandardMaterial({
-      color: 0x26291c, roughness: 0.96, transparent: true, opacity: 0.0
-    });
-    const soilPatch = new THREE.Mesh(new THREE.PlaneGeometry(1.96, 1.96), soilPatchMat);
-    soilPatch.rotation.x = -Math.PI / 2;
-    soilPatch.position.y = 1.002;
-    soilPatch.receiveShadow = true;
-    cubeGroup.add(soilPatch);
-
-    // --- Scatter Generators (Clustered / Clumpy like WildGrass) ---
     function hash2(x, z) {
       return Math.sin(x * 2.7 + Math.cos(z * 2.3)) * Math.cos(z * 2.9 - Math.sin(x * 1.9));
     }
 
-    function buildCubeScatter() {
-      const moss = [];
-      for (let i = 0; i < MOSS_COUNT; i++) {
-        const edgeBias = Math.random();
-        let x, y, z, threshold;
-        if (edgeBias < 0.52) {
-          const side = Math.floor(Math.random() * 4);
-          const t = (Math.random() - 0.5) * 1.96;
-          const inset = 0.78 + Math.random() * 0.22;
-          x = side === 0 ? inset : side === 1 ? -inset : t;
-          z = side === 2 ? inset : side === 3 ? -inset : t;
-          y = 1.0 - (Math.random() < 0.35 ? Math.random() * 0.24 : 0);
-          threshold = Math.random() * 0.38;
-        } else {
-          x = (Math.random() - 0.5) * 1.94;
-          z = (Math.random() - 0.5) * 1.94;
-          y = 1.0;
-          const clump = hash2(x, z);
-          threshold = Math.max(0.15, Math.min(0.96, 0.52 - clump * 0.25 + Math.random() * 0.32));
-        }
-        const tone = 0.75 + Math.random() * 0.45;
-        moss.push({
-          pos: new THREE.Vector3(x, y, z),
-          threshold,
-          scale: 0.55 + Math.random() * 0.95,
-          rot: new THREE.Euler((Math.random() - 0.5) * 0.35, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.35),
-          color: new THREE.Color(0.85 * tone, 0.95 * tone, 0.75 * tone),
-          phase: Math.random() * Math.PI * 2
-        });
-      }
+    const cubeGroups = [];
+    const clickableMeshes = [];
 
-      const makeTopGrass = (count, heightBias = 1.0) => {
+    cubeVariants.forEach((v) => {
+      const group = new THREE.Group();
+      group.position.copy(v.pos);
+      scene.add(group);
+
+      // Cube mesh
+      const cMat = new THREE.MeshStandardMaterial({ color: v.cubeTint, roughness: 0.6, metalness: 0.05 });
+      const cMesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), cMat);
+      cMesh.castShadow = true;
+      cMesh.receiveShadow = true;
+      cMesh.userData.variantId = v.id;
+      group.add(cMesh);
+      clickableMeshes.push(cMesh);
+
+      // Orange Blender selection wireframe (brighter when focused)
+      const outlineMat = new THREE.LineBasicMaterial({ color: 0xe88935, transparent: true, opacity: 0.35 });
+      const outline = new THREE.LineSegments(new THREE.EdgesGeometry(cMesh.geometry), outlineMat);
+      group.add(outline);
+
+      // Organic soil patch on top face
+      const soilMat = new THREE.MeshStandardMaterial({ color: v.soilColor, roughness: 0.96, transparent: true, opacity: 0.0 });
+      const soil = new THREE.Mesh(new THREE.PlaneGeometry(1.96, 1.96), soilMat);
+      soil.rotation.x = -Math.PI / 2;
+      soil.position.y = 1.002;
+      soil.receiveShadow = true;
+      group.add(soil);
+
+      // Floor label plaque in front of cube
+      const label = createLabelSprite(v.name, v.sub, v.accent);
+      label.position.set(0, -0.82, 1.28);
+      group.add(label);
+
+      // Scatter helpers on 2x2x2 cube top
+      const makeTopScatter = (count, isMoss = false) => {
         const arr = [];
         for (let i = 0; i < count; i++) {
-          const x = (Math.random() - 0.5) * 1.94;
-          const z = (Math.random() - 0.5) * 1.94;
-          const clump = hash2(x, z);
-          const edgeDist = Math.max(Math.abs(x), Math.abs(z));
-          const threshold = Math.max(0, Math.min(0.96, 0.42 - clump * 0.32 + Math.random() * 0.34));
-          const tint = 0.72 + Math.random() * 0.48;
-          const warm = Math.random() * 0.16;
+          let x, y = 1.0, z, threshold;
+          if (isMoss && Math.random() < 0.52) {
+            const side = Math.floor(Math.random() * 4);
+            const t = (Math.random() - 0.5) * 1.96;
+            const inset = 0.78 + Math.random() * 0.22;
+            x = side === 0 ? inset : side === 1 ? -inset : t;
+            z = side === 2 ? inset : side === 3 ? -inset : t;
+            y = 1.0 - (Math.random() < 0.35 ? Math.random() * 0.22 : 0);
+            threshold = Math.random() * 0.38;
+          } else {
+            x = (Math.random() - 0.5) * 1.94;
+            z = (Math.random() - 0.5) * 1.94;
+            const clump = hash2(x + v.id * 3.1, z - v.id * 1.7);
+            threshold = Math.max(0, Math.min(0.95, 0.40 - clump * 0.30 + Math.random() * 0.34));
+          }
+          const tone = 0.78 + Math.random() * 0.42;
           arr.push({
-            pos: new THREE.Vector3(x, 1.0, z),
+            pos: new THREE.Vector3(x, y, z),
             threshold,
-            scale: (0.55 + Math.random() * 0.95) * heightBias * (edgeDist > 0.8 ? 1.15 : 1.0),
-            tiltX: (Math.random() - 0.5) * 0.35,
-            tiltZ: (Math.random() - 0.5) * 0.35,
+            scale: 0.6 + Math.random() * 0.85,
+            tiltX: (Math.random() - 0.5) * 0.32,
+            tiltZ: (Math.random() - 0.5) * 0.32,
             rotY: Math.random() * Math.PI * 2,
-            color: new THREE.Color(tint + warm, tint * 1.05, tint * 0.82),
-            phase: x * 1.7 + z * 1.3
+            color: new THREE.Color(tone, tone * 1.02, tone * 0.94),
+            phase: x * 1.7 + z * 1.4 + v.id
           });
         }
         return arr;
       };
 
-      return {
-        moss,
-        grass: makeTopGrass(GRASS_COUNT, 1.0),
-        seed: makeTopGrass(SEED_COUNT, 1.05),
-        daisy: makeTopGrass(DAISY_COUNT, 1.0),
-        buttercup: makeTopGrass(BUTTERCUP_COUNT, 1.0)
-      };
-    }
+      const grassData = makeTopScatter(v.grassCount);
+      const grassMesh = new THREE.InstancedMesh(v.grassGeo, floraMat, v.grassCount);
+      grassMesh.castShadow = true;
+      grassMesh.receiveShadow = true;
+      grassData.forEach((d, i) => grassMesh.setColorAt(i, d.color));
+      if (grassMesh.instanceColor) grassMesh.instanceColor.needsUpdate = true;
+      group.add(grassMesh);
 
-    function buildArmourScatter() {
-      const moss = [];
-      for (let i = 0; i < MOSS_COUNT; i++) {
-        const zone = i % 3;
-        let pos = new THREE.Vector3();
-        let threshold = Math.random();
-        if (zone === 0) {
-          const a = Math.random() * Math.PI * 2;
-          pos.set(Math.cos(a) * 0.26, -0.22 + (Math.random() - 0.5) * 0.14, Math.sin(a) * 0.26);
-          threshold *= 0.35;
-        } else if (zone === 1) {
-          const side = Math.random() > 0.5 ? 1 : -1;
-          const a = Math.random() * Math.PI * 2;
-          pos.set(side * 0.34 + Math.cos(a) * 0.18, -0.32 + Math.sin(a) * 0.12, (Math.random() - 0.5) * 0.25);
-          threshold *= 0.55;
-        } else {
-          const a = Math.random() * Math.PI * 2;
-          const h = -1.0 + Math.random() * 1.15;
-          const r = h > -0.18 ? 0.24 : 0.44;
-          pos.set(Math.cos(a) * r, h, Math.sin(a) * r);
-          threshold = 0.4 + Math.random() * 0.6;
-        }
-        const tone = 0.75 + Math.random() * 0.45;
-        moss.push({
-          pos, threshold,
-          scale: 0.45 + Math.random() * 0.75,
-          rot: new THREE.Euler(Math.random() * 3, Math.random() * 3, Math.random() * 3),
-          color: new THREE.Color(0.85 * tone, 0.95 * tone, 0.75 * tone),
-          phase: Math.random() * Math.PI * 2
-        });
+      let accentMesh = null, accentData = [];
+      if (v.accentCount > 0 && v.accentGeo) {
+        accentData = makeTopScatter(v.accentCount);
+        accentMesh = new THREE.InstancedMesh(v.accentGeo, v.emissiveAccent ? biolumeMat : floraMat, v.accentCount);
+        accentMesh.castShadow = true;
+        group.add(accentMesh);
       }
 
-      const makeFloorGrass = (count, heightBias = 1.0) => {
-        const arr = [];
-        for (let i = 0; i < count; i++) {
-          const a = Math.random() * Math.PI * 2;
-          const r = 0.62 + Math.sqrt(Math.random()) * 2.35;
-          const x = Math.cos(a) * r, z = Math.sin(a) * r;
-          const clump = hash2(x, z);
-          const tint = 0.75 + Math.random() * 0.45;
-          arr.push({
-            pos: new THREE.Vector3(x, -1.0, z),
-            threshold: Math.max(0, Math.min(0.95, 0.45 - clump * 0.3 + Math.random() * 0.35)),
-            scale: (0.55 + Math.random() * 0.9) * heightBias,
-            tiltX: (Math.random() - 0.5) * 0.35,
-            tiltZ: (Math.random() - 0.5) * 0.35,
-            rotY: Math.random() * Math.PI * 2,
-            color: new THREE.Color(tint, tint * 1.05, tint * 0.85),
-            phase: x * 1.5 + z * 1.5
-          });
-        }
-        return arr;
-      };
+      let f1Mesh = null, f1Data = [];
+      if (v.flower1Count > 0 && v.flower1Geo) {
+        f1Data = makeTopScatter(v.flower1Count);
+        f1Mesh = new THREE.InstancedMesh(v.flower1Geo, flowerMat, v.flower1Count);
+        f1Mesh.castShadow = true;
+        group.add(f1Mesh);
+      }
 
-      return {
-        moss,
-        grass: makeFloorGrass(GRASS_COUNT, 1.0),
-        seed: makeFloorGrass(SEED_COUNT, 1.05),
-        daisy: makeFloorGrass(DAISY_COUNT, 1.0),
-        buttercup: makeFloorGrass(BUTTERCUP_COUNT, 1.0)
-      };
-    }
+      let f2Mesh = null, f2Data = [];
+      if (v.flower2Count > 0 && v.flower2Geo) {
+        f2Data = makeTopScatter(v.flower2Count);
+        f2Mesh = new THREE.InstancedMesh(v.flower2Geo, flowerMat, v.flower2Count);
+        f2Mesh.castShadow = true;
+        group.add(f2Mesh);
+      }
 
-    const cubeData = buildCubeScatter();
-    const armourData = buildArmourScatter();
+      const MOSS_COUNT = 850;
+      const mossData = makeTopScatter(MOSS_COUNT, true);
+      const mossMesh = new THREE.InstancedMesh(mossGeo, mossMat, MOSS_COUNT);
+      mossMesh.castShadow = true;
+      mossMesh.receiveShadow = true;
+      mossData.forEach((d, i) => mossMesh.setColorAt(i, d.color));
+      if (mossMesh.instanceColor) mossMesh.instanceColor.needsUpdate = true;
+      group.add(mossMesh);
 
-    let currentSubject = 'CUBE';
-    let currentPreset = 'MEADOW';
-    let growth = 0.90;
+      cubeGroups.push({
+        variant: v,
+        group,
+        outlineMat,
+        soilMat,
+        grassMesh, grassData,
+        accentMesh, accentData,
+        f1Mesh, f1Data,
+        f2Mesh, f2Data,
+        mossMesh, mossData
+      });
+    });
+
+    // --- State & Update Loop ---
+    let focusedId = -1;
+    let layerMode = 'GRASS';
+    let growth = 0.92;
     let playing = false;
     let vDialActive = false;
-    let colorsDirty = true;
+    let mossDirty = true;
     const dummy = new THREE.Object3D();
 
-    function applyColors() {
-      const data = currentSubject === 'CUBE' ? cubeData : armourData;
-      data.moss.forEach((d, i) => mossMesh.setColorAt(i, d.color));
-      data.grass.forEach((d, i) => grassMesh.setColorAt(i, d.color));
-      if (mossMesh.instanceColor) mossMesh.instanceColor.needsUpdate = true;
-      if (grassMesh.instanceColor) grassMesh.instanceColor.needsUpdate = true;
-      colorsDirty = false;
-    }
+    function updateAllCubes(timeSec = 0) {
+      const grassFactor = layerMode === 'GRASS' ? growth : growth * 0.14;
+      const mossFactor = layerMode === 'MOSS' ? growth : growth * 0.12;
 
-    function updateInstances(timeSec = 0) {
-      if (colorsDirty) applyColors();
-      const data = currentSubject === 'CUBE' ? cubeData : armourData;
-      const mossFactor = currentPreset === 'OLD_WALL' ? growth : growth * 0.14;
-      const meadowFactor = currentPreset === 'MEADOW' ? growth : growth * 0.12;
+      cubeGroups.forEach((cg) => {
+        cg.soilMat.opacity = Math.min(0.68, growth * 0.72);
+        cg.outlineMat.opacity = (focusedId === -1 || focusedId === cg.variant.id) ? 0.65 : 0.18;
 
-      soilPatchMat.opacity = currentSubject === 'CUBE' ? Math.min(0.65, growth * 0.7) : 0.0;
+        const updatePool = (arr, mesh, factor, swayAmp) => {
+          if (!mesh) return;
+          for (let i = 0; i < arr.length; i++) {
+            const d = arr[i];
+            const s = factor > d.threshold ? d.scale * Math.min(1, (factor - d.threshold) * 3.3) : 0;
+            const sway = s > 0 ? Math.sin(timeSec * 1.9 + d.phase) * swayAmp : 0;
+            dummy.position.copy(d.pos);
+            dummy.rotation.set(d.tiltX + sway, d.rotY, d.tiltZ + sway * 0.6);
+            dummy.scale.setScalar(s);
+            dummy.updateMatrix();
+            mesh.setMatrixAt(i, dummy.matrix);
+          }
+          mesh.instanceMatrix.needsUpdate = true;
+        };
 
-      data.moss.forEach((d, i) => {
-        const s = mossFactor > d.threshold ? d.scale * Math.min(1, (mossFactor - d.threshold) * 3.8) : 0;
-        dummy.position.copy(d.pos);
-        dummy.rotation.copy(d.rot);
-        dummy.scale.setScalar(s);
-        dummy.updateMatrix();
-        mossMesh.setMatrixAt(i, dummy.matrix);
+        updatePool(cg.grassData, cg.grassMesh, grassFactor, cg.variant.sway);
+        updatePool(cg.accentData, cg.accentMesh, grassFactor, cg.variant.sway * 1.25);
+        updatePool(cg.f1Data, cg.f1Mesh, grassFactor, cg.variant.sway * 0.75);
+        updatePool(cg.f2Data, cg.f2Mesh, grassFactor, cg.variant.sway * 0.75);
+        if (mossDirty) {
+          updatePool(cg.mossData, cg.mossMesh, mossFactor, 0.0);
+        }
       });
-      mossMesh.instanceMatrix.needsUpdate = true;
-
-      const applyFlora = (arr, mesh, swayAmp) => {
-        arr.forEach((d, i) => {
-          const s = meadowFactor > d.threshold ? d.scale * Math.min(1, (meadowFactor - d.threshold) * 3.2) : 0;
-          const sway = s > 0 ? Math.sin(timeSec * 1.9 + d.phase) * swayAmp : 0;
-          dummy.position.copy(d.pos);
-          dummy.rotation.set(d.tiltX + sway, d.rotY, d.tiltZ + sway * 0.6);
-          dummy.scale.setScalar(s);
-          dummy.updateMatrix();
-          mesh.setMatrixAt(i, dummy.matrix);
-        });
-        mesh.instanceMatrix.needsUpdate = true;
-      };
-
-      applyFlora(data.grass, grassMesh, 0.08);
-      applyFlora(data.seed, seedMesh, 0.11);
-      applyFlora(data.daisy, daisyMesh, 0.06);
-      applyFlora(data.buttercup, buttercupMesh, 0.06);
+      mossDirty = false;
 
       const pct = Math.round(growth * 100);
       const frame = Math.round(growth * 120);
@@ -735,29 +1013,45 @@
       document.getElementById('growth-slider').value = pct;
     }
 
-    window.setSubject = (s) => {
-      currentSubject = s;
-      colorsDirty = true;
-      cubeGroup.visible = s === 'CUBE';
-      armourGroup.visible = s === 'ARMOUR';
-      document.getElementById('btn-cube').classList.toggle('active-orange', s === 'CUBE');
-      document.getElementById('btn-armour').classList.toggle('active-orange', s === 'ARMOUR');
-      document.getElementById('overlay-obj').textContent = s === 'CUBE'
-        ? '(1) DemoObject (Cube) · WildGrass'
-        : '(1) Knight_Armour_Bust · WildGrass';
-      updateInstances(performance.now() * 0.001);
+    window.focusCube = (id) => {
+      focusedId = id;
+      document.getElementById('btn-focus-all').classList.toggle('active-orange', id === -1);
+      for (let i = 0; i < 6; i++) {
+        document.getElementById(`btn-c${i}`).classList.toggle('active-orange', id === i);
+      }
+
+      if (id === -1) {
+        camAnim = { targetPos: defaultCamPos.clone(), targetLook: defaultTarget.clone(), t: 0 };
+        document.getElementById('overlay-obj').textContent = '(6) Cubes · All WildGrass Variants';
+        document.getElementById('variant-desc').innerHTML =
+          '<b>All 6 Variants Active:</b><br/>1. Meadow · 2. Crimson Pampas · 3. Arctic Blue Fescue · 4. Alien Biolume · 5. Golden Wheat &amp; Poppy · 6. Tropical Fern &amp; Lavender.';
+      } else {
+        const v = cubeVariants[id];
+        camAnim = {
+          targetPos: new THREE.Vector3(v.pos.x + 2.3, 2.55, v.pos.z + 2.9),
+          targetLook: new THREE.Vector3(v.pos.x, 0.75, v.pos.z),
+          t: 0
+        };
+        document.getElementById('overlay-obj').textContent = `(1) ${v.name} · ${v.sub}`;
+        document.getElementById('variant-desc').innerHTML =
+          `<b>${v.name}:</b> ${v.sub}.<br/>Click <b>Show All 6 Cubes</b> to zoom back out.`;
+      }
     };
 
-    window.setPreset = (p) => {
-      currentPreset = p;
-      document.getElementById('btn-meadow').classList.toggle('active', p === 'MEADOW');
-      document.getElementById('btn-oldwall').classList.toggle('active', p === 'OLD_WALL');
-      updateInstances(performance.now() * 0.001);
+    window.setLayerMode = (m) => {
+      layerMode = m;
+      mossDirty = true;
+      document.getElementById('btn-mode-grass').classList.toggle('active', m === 'GRASS');
+      document.getElementById('btn-mode-moss').classList.toggle('active', m === 'MOSS');
+      updateAllCubes(performance.now() * 0.001);
     };
 
     window.toggleGrowOverTime = () => {
       playing = !playing;
-      if (playing && growth >= 0.99) growth = 0;
+      if (playing && growth >= 0.99) {
+        growth = 0;
+        mossDirty = true;
+      }
       document.getElementById('btn-play').textContent = playing ? '⏸ Pause Animation' : '▶ Grow Over Time (120 Frames / 4s)';
     };
 
@@ -765,7 +1059,24 @@
       playing = false;
       document.getElementById('btn-play').textContent = '▶ Grow Over Time (120 Frames / 4s)';
       growth = Number(e.target.value) / 100;
-      updateInstances(performance.now() * 0.001);
+      mossDirty = true;
+      updateAllCubes(performance.now() * 0.001);
+    });
+
+    // Click a Cube in 3D viewport to zoom in
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+    renderer.domElement.addEventListener('pointerdown', (e) => { downPos = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes);
+      if (hits.length > 0) {
+        window.focusCube(hits[0].object.userData.variantId);
+      }
     });
 
     window.addEventListener('keydown', (e) => {
@@ -773,7 +1084,7 @@
         vDialActive = !vDialActive;
         document.getElementById('status-note').innerHTML = vDialActive
           ? '<b>V-Dial Active:</b> Move mouse left/right to dial 0–100% (press <b>V</b> again to lock)'
-          : 'Drag to orbit 3D view · Press <b>V</b> for live mouse dial';
+          : 'Click any Cube to zoom in · Drag to orbit · Press <b>V</b> for live mouse dial';
       }
     });
 
@@ -781,7 +1092,8 @@
       if (!vDialActive) return;
       playing = false;
       growth = Math.max(0, Math.min(1, e.clientX / window.innerWidth));
-      updateInstances(performance.now() * 0.001);
+      mossDirty = true;
+      updateAllCubes(performance.now() * 0.001);
     });
 
     window.addEventListener('resize', () => {
@@ -790,22 +1102,31 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    updateInstances(0);
+    updateAllCubes(0);
 
     let last = performance.now();
     function animate(now) {
       requestAnimationFrame(animate);
       const dt = (now - last) / 1000;
       last = now;
+
+      if (camAnim) {
+        camera.position.lerp(camAnim.targetPos, 0.09);
+        controls.target.lerp(camAnim.targetLook, 0.09);
+        if (camera.position.distanceTo(camAnim.targetPos) < 0.03) camAnim = null;
+      }
+
       if (playing) {
         growth += dt / 4.0;
+        mossDirty = true;
         if (growth >= 1.0) {
           growth = 1.0;
           playing = false;
           document.getElementById('btn-play').textContent = '▶ Grow Over Time (120 Frames / 4s)';
         }
       }
-      updateInstances(now * 0.001);
+
+      updateAllCubes(now * 0.001);
       controls.update();
       renderer.render(scene, camera);
     }
