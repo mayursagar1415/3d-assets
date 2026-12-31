@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WildGrass — Interactive 3D Demo (Old Wall &amp; Meadow)</title>
+  <style>
+    :root {
+      --bg: #0e1311;
+      --panel: rgba(20, 27, 23, 0.88);
+      --border: rgba(132, 204, 114, 0.24);
+      --accent: #84cc72;
+      --accent-2: #f5d042;
+      --text: #eef3ef;
+      --muted: #9eb0a3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 60% 25%, #1d2b22 0%, var(--bg) 70%);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+    }
+    #canvas-container { position: fixed; inset: 0; }
+    .hud {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 310px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      z-index: 10;
+    }
+    .hud h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .badge {
+      font-size: 0.7rem;
+      background: rgba(132, 204, 114, 0.16);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .section-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    button:hover { background: rgba(132, 204, 114, 0.14); }
+    button.active {
+      background: var(--accent);
+      color: #0b140d;
+      border-color: var(--accent);
+    }
+    .dial-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+    .dial-val {
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .play-btn {
+      width: 100%;
+      margin-top: 8px;
+      background: linear-gradient(135deg, #62b658, #9be070);
+      color: #09130a;
+      border: none;
+    }
+    .play-btn:hover { filter: brightness(1.07); }
+    .meta {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .kbd {
+      display: inline-block;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--text);
+      font-family: monospace;
+    }
+    .footer-note {
+      position: fixed;
+      left: 18px;
+      bottom: 16px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(14, 19, 17, 0.72);
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <aside class="hud">
+    <h1>WildGrass Demo <span class="badge">N-Panel</span></h1>
+    <div class="subtitle">Interactive 3D simulation of Old Wall, Meadow &amp; 120-frame Grow Over Time</div>
+
+    <div class="section-label">Preset</div>
+    <div class="preset-grid">
+      <button id="btn-oldwall" class="active" onclick="setPreset('OLD_WALL')">Old Wall (Moss)</button>
+      <button id="btn-meadow" onclick="setPreset('MEADOW')">Meadow (Flowers)</button>
+    </div>
+
+    <div class="section-label">Growth Dial (Press <span class="kbd">V</span> + Move Mouse)</div>
+    <div class="dial-row">
+      <span>Coverage</span>
+      <span class="dial-val" id="growth-label">75% · Frame 90/120</span>
+    </div>
+    <input id="growth-slider" type="range" min="0" max="100" value="75" />
+
+    <div class="section-label">Motion</div>
+    <button class="play-btn" id="btn-play" onclick="toggleGrowOverTime()">▶ Grow Over Time (120 Frames / 4s)</button>
+
+    <div class="meta">
+      • <b>Old Wall:</b> Moss fills armour joints &amp; crevices first.<br/>
+      • <b>Meadow:</b> Grass blades + daisies + buttercups.<br/>
+      • Drag to orbit · Scroll to zoom · Press <span class="kbd">V</span> to toggle live dial mode.
+    </div>
+  </aside>
+
+  <div class="footer-note" id="status-note">Drag to orbit 3D view · Press <b>V</b> for live mouse dial</div>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.165.0/build/three.module.js';
+    import { OrbitControls } from 'https://unpkg.com/three@0.165.0/examples/jsm/controls/OrbitControls.js';
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x101814, 0.09);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(2.4, 1.85, 2.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0.65, 0);
+    controls.enableDamping = true;
+
+    // Lights
+    scene.add(new THREE.AmbientLight(0x88aa99, 0.7));
+    const sun = new THREE.DirectionalLight(0xfff4dd, 2.4);
+    sun.position.set(4, 6, 3);
+    sun.castShadow = true;
+    scene.add(sun);
+
+    const rim = new THREE.DirectionalLight(0x70b8ff, 0.9);
+    rim.position.set(-4, 3, -3);
+    scene.add(rim);
+
+    // Ground
+    const groundGeo = new THREE.CylinderGeometry(3.2, 3.4, 0.25, 48);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x262118, roughness: 0.95 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.position.y = -0.125;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Knight Armour Bust (Plinth + Pauldrons + Helmet)
+    const armourGroup = new THREE.Group();
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x5c636b, metalness: 0.82, roughness: 0.38 });
+
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 0.35, 28), steelMat);
+    plinth.position.y = 0.175;
+    plinth.castShadow = true;
+    armourGroup.add(plinth);
+
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.48, 0.46, 24), steelMat);
+    torso.position.y = 0.56;
+    torso.castShadow = true;
+    armourGroup.add(torso);
+
+    [-1, 1].forEach(side => {
+      const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.30, 20, 14), steelMat);
+      pauldron.scale.set(1.15, 0.7, 0.9);
+      pauldron.position.set(side * 0.44, 0.68, 0);
+      pauldron.rotation.z = -side * 0.35;
+      pauldron.castShadow = true;
+      armourGroup.add(pauldron);
+    });
+
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.27, 24, 18), steelMat);
+    helmet.scale.set(0.88, 1.15, 1.0);
+    helmet.position.y = 1.04;
+    helmet.castShadow = true;
+    armourGroup.add(helmet);
+    scene.add(armourGroup);
+
+    // Instanced Moss (Old Wall)
+    const MOSS_COUNT = 900;
+    const mossGeo = new THREE.IcosahedronGeometry(0.042, 1);
+    const mossMat = new THREE.MeshStandardMaterial({ color: 0x3b7a2a, roughness: 0.88 });
+    const mossMesh = new THREE.InstancedMesh(mossGeo, mossMat, MOSS_COUNT);
+    scene.add(mossMesh);
+
+    const mossData = [];
+    for (let i = 0; i < MOSS_COUNT; i++) {
+      // Bias toward joints/crevices: neck joint (y~0.80), shoulder joints (x~±0.35, y~0.68), plinth seam (y~0.35)
+      const zone = i % 3;
+      let pos = new THREE.Vector3();
+      let creviceScore = Math.random();
+      if (zone === 0) {
+        const a = Math.random() * Math.PI * 2;
+        pos.set(Math.cos(a) * 0.25, 0.78 + (Math.random() - 0.5) * 0.14, Math.sin(a) * 0.25);
+        creviceScore *= 0.35; // fills first
+      } else if (zone === 1) {
+        const side = Math.random() > 0.5 ? 1 : -1;
+        const a = Math.random() * Math.PI * 2;
+        pos.set(side * 0.34 + Math.cos(a) * 0.18, 0.68 + Math.sin(a) * 0.12, (Math.random() - 0.5) * 0.25);
+        creviceScore *= 0.55;
+      } else {
+        const a = Math.random() * Math.PI * 2;
+        const h = Math.random() * 1.15;
+        const r = h > 0.82 ? 0.24 : 0.44;
+        pos.set(Math.cos(a) * r, h, Math.sin(a) * r);
+        creviceScore = 0.45 + Math.random() * 0.55;
+      }
+      mossData.push({
+        pos,
+        threshold: creviceScore,
+        scale: 0.6 + Math.random() * 0.9,
+        rot: new THREE.Euler(Math.random() * 3, Math.random() * 3, Math.random() * 3)
+      });
+    }
+
+    // Instanced Meadow (Grass + Daisies + Buttercups)
+    const GRASS_COUNT = 1800;
+    const bladeGeo = new THREE.ConeGeometry(0.018, 0.26, 4);
+    bladeGeo.translate(0, 0.13, 0);
+    const bladeMat = new THREE.MeshStandardMaterial({ color: 0x4b9930, roughness: 0.6 });
+    const grassMesh = new THREE.InstancedMesh(bladeGeo, bladeMat, GRASS_COUNT);
+    scene.add(grassMesh);
+
+    const FLOWER_COUNT = 260;
+    const flowerGeo = new THREE.CylinderGeometry(0.028, 0.012, 0.03, 7);
+    flowerGeo.translate(0, 0.18, 0);
+    const daisyMat = new THREE.MeshStandardMaterial({ color: 0xfaf6e8, roughness: 0.4 });
+    const buttercupMat = new THREE.MeshStandardMaterial({ color: 0xf7c919, roughness: 0.35 });
+    const daisyMesh = new THREE.InstancedMesh(flowerGeo, daisyMat, FLOWER_COUNT);
+    const buttercupMesh = new THREE.InstancedMesh(flowerGeo, buttercupMat, FLOWER_COUNT);
+    scene.add(daisyMesh, buttercupMesh);
+
+    function makeGroundScatter(count, minR, maxR) {
+      const arr = [];
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = minR + Math.sqrt(Math.random()) * (maxR - minR);
+        arr.push({
+          pos: new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r),
+          threshold: Math.random(),
+          scale: 0.6 + Math.random() * 0.9,
+          tiltX: (Math.random() - 0.5) * 0.35,
+          tiltZ: (Math.random() - 0.5) * 0.35,
+          rotY: Math.random() * Math.PI * 2
+        });
+      }
+      return arr;
+    }
+
+    const grassData = makeGroundScatter(GRASS_COUNT, 0.55, 3.05);
+    const daisyData = makeGroundScatter(FLOWER_COUNT, 0.65, 2.95);
+    const buttercupData = makeGroundScatter(FLOWER_COUNT, 0.65, 2.95);
+
+    let currentPreset = 'OLD_WALL';
+    let growth = 0.75;
+    let playing = false;
+    let vDialActive = false;
+    const dummy = new THREE.Object3D();
+
+    function updateInstances() {
+      const showMoss = currentPreset === 'OLD_WALL';
+      const mossFactor = showMoss ? growth : growth * 0.35;
+      const meadowFactor = currentPreset === 'MEADOW' ? growth : growth * 0.55;
+
+      mossData.forEach((d, i) => {
+        const s = mossFactor > d.threshold ? d.scale * Math.min(1, (mossFactor - d.threshold) * 4) : 0;
+        dummy.position.copy(d.pos);
+        dummy.rotation.copy(d.rot);
+        dummy.scale.setScalar(s);
+        dummy.updateMatrix();
+        mossMesh.setMatrixAt(i, dummy.matrix);
+      });
+      mossMesh.instanceMatrix.needsUpdate = true;
+
+      const applyMeadow = (arr, mesh) => {
+        arr.forEach((d, i) => {
+          const s = meadowFactor > d.threshold ? d.scale * Math.min(1, (meadowFactor - d.threshold) * 3.5) : 0;
+          dummy.position.copy(d.pos);
+          dummy.rotation.set(d.tiltX, d.rotY, d.tiltZ);
+          dummy.scale.setScalar(s);
+          dummy.updateMatrix();
+          mesh.setMatrixAt(i, dummy.matrix);
+        });
+        mesh.instanceMatrix.needsUpdate = true;
+      };
+      applyMeadow(grassData, grassMesh);
+      applyMeadow(daisyData, daisyMesh);
+      applyMeadow(buttercupData, buttercupMesh);
+
+      const pct = Math.round(growth * 100);
+      const frame = Math.round(growth * 120);
+      document.getElementById('growth-label').textContent = `${pct}% · Frame ${frame}/120`;
+      document.getElementById('growth-slider').value = pct;
+    }
+
+    window.setPreset = (p) => {
+      currentPreset = p;
+      document.getElementById('btn-oldwall').classList.toggle('active', p === 'OLD_WALL');
+      document.getElementById('btn-meadow').classList.toggle('active', p === 'MEADOW');
+      updateInstances();
+    };
+
+    window.toggleGrowOverTime = () => {
+      playing = !playing;
+      if (playing && growth >= 0.99) growth = 0;
+      document.getElementById('btn-play').textContent = playing ? '⏸ Pause Animation' : '▶ Grow Over Time (120 Frames / 4s)';
+    };
+
+    document.getElementById('growth-slider').addEventListener('input', (e) => {
+      playing = false;
+      document.getElementById('btn-play').textContent = '▶ Grow Over Time (120 Frames / 4s)';
+      growth = Number(e.target.value) / 100;
+      updateInstances();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'v') {
+        vDialActive = !vDialActive;
+        document.getElementById('status-note').innerHTML = vDialActive
+          ? '<b>V-Dial Active:</b> Move mouse left/right to dial 0–100% (press <b>V</b> again to lock)'
+          : 'Drag to orbit 3D view · Press <b>V</b> for live mouse dial';
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!vDialActive) return;
+      playing = false;
+      growth = Math.max(0, Math.min(1, e.clientX / window.innerWidth));
+      updateInstances();
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    updateInstances();
+
+    let last = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = (now - last) / 1000;
+      last = now;
+      if (playing) {
+        growth += dt / 4.0; // 120 frames @ 30fps = 4 seconds
+        if (growth >= 1.0) {
+          growth = 1.0;
+          playing = false;
+          document.getElementById('btn-play').textContent = '▶ Grow Over Time (120 Frames / 4s)';
+        }
+        updateInstances();
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
