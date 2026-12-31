@@ -255,8 +255,8 @@
     <button class="play-btn" id="btn-play" onclick="toggleGrow()">▶ Bloom Foliage Over Time (4s)</button>
 
     <div class="meta" id="tree-desc">
-      <b>Deep Jungle (8 Rainforest Species):</b><br/>
-      Kapok Buttress Giant, Strangler Fig Cage, Mangrove Stilt-Roots, Giant Tree Fern, Epiphyte Rainforest Giant, Candelabra Umbrella, Bioluminescent Jungle &amp; Elephant-Ear.
+      <b>Deep Jungle (8 Real Sahyadri Forest Species):</b><br/>
+      Semal Silk-Cotton, Strangler Fig, Konkan Mangrove, Giant Tree Fern, Behda with Monsoon Orchids, Sahyadri Teak (Sagwan), Arjuna Liana Giant &amp; Ravine Elephant-Ear.
     </div>
   </aside>
 
@@ -524,16 +524,16 @@
       return finalizeGeo(positions, colors, indices);
     }
 
-    // Bioluminescent Hanging Jungle Vine Curtain (glowing cyan & violet tendrils!)
-    function createBiolumeVineCurtainGeometry() {
+    // Natural Sahyadri Liana / Hanging Moss-Vine Curtain (green-olive leaves along drooping vine)
+    function createNaturalLianaVineGeometry() {
       const positions = [], colors = [], indices = [];
-      const cTop = new THREE.Color(0x14524a), cCyan = new THREE.Color(0x2effc4), cViolet = new THREE.Color(0xb652ff);
+      const cWood = new THREE.Color(0x3a4a24), cLeaf = new THREE.Color(0x4c8f2b), cTip = new THREE.Color(0x84c447);
       for (let v = 0; v < 4; v++) {
         const ox = (v - 1.5) * 0.14, oz = (v % 2 === 0 ? 0.08 : -0.08);
         const len = 1.25 + (v % 2) * 0.45, segs = 6, start = positions.length / 3;
         for (let i = 0; i <= segs; i++) {
-          const t = i / segs, y = -t * len, w = 0.028 * (1 - t * 0.5);
-          const c = t < 0.4 ? cTop.clone().lerp(cCyan, t / 0.4) : cCyan.clone().lerp(v % 2 === 0 ? cCyan : cViolet, (t - 0.4) / 0.6);
+          const t = i / segs, y = -t * len, w = 0.032 * (1 - t * 0.4) * (i % 2 === 0 ? 1.2 : 0.7);
+          const c = t < 0.35 ? cWood.clone().lerp(cLeaf, t / 0.35) : cLeaf.clone().lerp(cTip, (t - 0.35) / 0.65);
           positions.push(ox - w, y, oz + Math.sin(t * 5) * 0.04, ox + w, y, oz + Math.sin(t * 5) * 0.04);
           colors.push(c.r, c.g, c.b, c.r, c.g, c.b);
         }
@@ -1041,20 +1041,19 @@
       { id: 20, cat: 'AAMBY', short: '21. Neem Tree', name: '21. Native Neem Tree', sub: 'Airy Serrated Compound Dome', accent: '#62b346', type: 'BROAD', barkBase: 0x42362a, barkTop: 0x635242, trunkLen: 1.85, trunkRad: 0.26, maxDepth: 2, primarySplits: 5, spread: 0.80, crook: 0.18, lift: 0.12, clustersPerTwig: 4, clusterSpread: 0.65, clusterScale: 1.25, leafGeo: createUmbrellaFeatheryClusterGeometry({ leafHex: 0x2a6620, tipHex: 0x6bbd46, bloomCount: 0 }), sway: 0.06 },
       { id: 21, cat: 'AAMBY', short: '22. Date Palm', name: '22. Wild Date Palm', sub: 'Rough Trunk & Spiky Crown Sphere', accent: '#5eb87c', type: 'DATE_PALM', height: 4.1, lean: 0.22, frondCount: 24, coconuts: true, fruitCol: 0xd98c1e, barkBase: 0x47382b, barkTop: 0x695442, leafGeo: createPalmFrondGeometry({ len: 1.65, arch: 0.35, droop: 0.38, spanMax: 0.32, spiky: true, leafHex: 0x2b6b45, tipHex: 0x68ab72 }), sway: 0.06 },
 
-      // --- 8 DEEP JUNGLE TREES (23-30) ---
-      { id: 22, cat: 'JUNGLE', short: '23. Kapok Giant', name: '23. Kapok Emergent Giant', sub: 'Plank Buttress Roots & Liana Vines', accent: '#7ce054', type: 'BROAD', buttressRoots: true, lianas: true, umbrella: true, barkBase: 0x56594c, barkTop: 0x7b806d, trunkLen: 2.8, trunkRad: 0.34, maxDepth: 2, primarySplits: 5, spread: 1.05, crook: 0.16, lift: 0.05, clustersPerTwig: 5, clusterSpread: 0.78, clusterScale: 1.45, leafGeo: createLeafRosetteGeometry({ leafCount: 10, len: 0.42, width: 0.09, innerHex: 0x123b16, outerHex: 0x3b8f2b }), sway: 0.05 },
-      { id: 23, cat: 'JUNGLE', short: '24. Strangler Fig', name: '24. Strangler Fig Cage', sub: 'Braided Hollow Trunk & Vines', accent: '#52c23b', type: 'STRANGLER_FIG', barkBase: 0x4a3d2e, barkTop: 0x6b5c46, leafGeo: createLeafRosetteGeometry({ leafCount: 10, len: 0.40, width: 0.09, innerHex: 0x144018, outerHex: 0x459432 }), sway: 0.05 },
-      { id: 24, cat: 'JUNGLE', short: '25. Mangrove', name: '25. Stilt-Root Mangrove', sub: 'Arched Prop Roots & Swamp Canopy', accent: '#48b878', type: 'MANGROVE', barkBase: 0x4f4335, barkTop: 0x70604c, leafGeo: createLeafRosetteGeometry({ leafCount: 9, len: 0.36, width: 0.085, droop: 0.06, innerHex: 0x134222, outerHex: 0x368f48 }), sway: 0.05 },
-      { id: 25, cat: 'JUNGLE', short: '26. Tree Fern', name: '26. Giant Tree Fern', sub: 'Fibrous Trunk, Fronds & Fiddleheads', accent: '#8be04b', type: 'TREE_FERN', barkBase: 0x2b2018, barkTop: 0x473528, leafGeo: createTreeFernFrondGeometry(), sway: 0.08 },
-      { id: 26, cat: 'JUNGLE', short: '27. Epiphyte Tree', name: '27. Epiphyte Jungle Giant', sub: 'Mossy Bark & Branch Orchids', accent: '#ff7096', type: 'BROAD', buttressRoots: true, epiphytes: true, barkBase: 0x3b4730, barkTop: 0x566945, trunkLen: 2.1, trunkRad: 0.30, maxDepth: 2, primarySplits: 5, spread: 0.88, crook: 0.22, lift: 0.08, clustersPerTwig: 5, clusterSpread: 0.68, clusterScale: 1.38, leafGeo: createLeafRosetteGeometry({ leafCount: 10, len: 0.38, width: 0.08, innerHex: 0x15421b, outerHex: 0x429136 }), sway: 0.05 },
-      { id: 27, cat: 'JUNGLE', short: '28. Candelabra', name: '28. Jungle Candelabra', sub: 'Forked Crown & Mushroom Dome', accent: '#6ec254', type: 'BROAD', umbrella: true, barkBase: 0x6b6054, barkTop: 0x8f8273, trunkLen: 1.9, trunkRad: 0.28, maxDepth: 2, primarySplits: 6, spread: 0.92, crook: 0.10, lift: 0.14, clustersPerTwig: 4, clusterSpread: 0.48, clusterScale: 1.15, leafGeo: createPineNeedleSprigGeometry(0x14451e, 0x4db33b, 0.36), sway: 0.04 },
-      { id: 28, cat: 'JUNGLE', short: '29. Biolume Tree', name: '29. Biolume Jungle Vine', sub: 'Glowing Cyan & Violet Vine Curtains', accent: '#2effc4', type: 'BROAD', buttressRoots: true, hangRot: true, emissiveLeaf: true, barkBase: 0x222633, barkTop: 0x394054, trunkLen: 2.2, trunkRad: 0.28, maxDepth: 2, primarySplits: 5, spread: 0.92, crook: 0.22, lift: 0.06, clustersPerTwig: 3, clusterSpread: 0.55, clusterScale: 1.15, leafGeo: createBiolumeVineCurtainGeometry(), sway: 0.10 },
-      { id: 29, cat: 'JUNGLE', short: '30. Elephant Ear', name: '30. Giant Elephant-Ear', sub: 'Massive Ribbed Understory Leaves', accent: '#5bd446', type: 'ELEPHANT_EAR', barkBase: 0x2b4520, barkTop: 0x4c7836, leafGeo: createElephantEarLeafGeometry(), sway: 0.06 }
+      // --- 8 REAL SAHYADRI / KONKAN DEEP JUNGLE TREES (23-30) ---
+      { id: 22, cat: 'JUNGLE', short: '23. Semal Silk-Cotton', name: '23. Red Silk Cotton (Semal)', sub: 'Plank Buttress Roots & Crimson Blooms', accent: '#ff523b', type: 'BROAD', buttressRoots: true, lianas: true, umbrella: true, barkBase: 0x5c5e52, barkTop: 0x808273, trunkLen: 2.8, trunkRad: 0.34, maxDepth: 2, primarySplits: 5, spread: 1.05, crook: 0.16, lift: 0.05, clustersPerTwig: 5, clusterSpread: 0.78, clusterScale: 1.42, leafGeo: createLeafRosetteGeometry({ leafCount: 10, len: 0.40, width: 0.085, innerHex: 0x164219, outerHex: 0x3b8f2b, flowerHex: 0xe62e1c, flowerCenterHex: 0xffb82b }), sway: 0.05 },
+      { id: 23, cat: 'JUNGLE', short: '24. Strangler Fig', name: '24. Strangler Fig (Umbar)', sub: 'Braided Hollow Trunk & Vines', accent: '#52c23b', type: 'STRANGLER_FIG', barkBase: 0x4a3d2e, barkTop: 0x6b5c46, leafGeo: createLeafRosetteGeometry({ leafCount: 10, len: 0.40, width: 0.09, innerHex: 0x144018, outerHex: 0x459432 }), sway: 0.05 },
+      { id: 24, cat: 'JUNGLE', short: '25. Mangrove', name: '25. Konkan Stilt Mangrove', sub: 'Arched Prop Roots & Swamp Canopy', accent: '#48b878', type: 'MANGROVE', barkBase: 0x4f4335, barkTop: 0x70604c, leafGeo: createLeafRosetteGeometry({ leafCount: 9, len: 0.36, width: 0.085, droop: 0.06, innerHex: 0x134222, outerHex: 0x368f48 }), sway: 0.05 },
+      { id: 25, cat: 'JUNGLE', short: '26. Tree Fern', name: '26. Sahyadri Giant Tree Fern', sub: 'Fibrous Trunk, Fronds & Fiddleheads', accent: '#8be04b', type: 'TREE_FERN', barkBase: 0x2b2018, barkTop: 0x473528, leafGeo: createTreeFernFrondGeometry(), sway: 0.08 },
+      { id: 26, cat: 'JUNGLE', short: '27. Behda Orchid', name: '27. Behda (Terminalia) Giant', sub: 'Mossy Bark & Monsoon Branch Orchids', accent: '#ff7096', type: 'BROAD', buttressRoots: true, epiphytes: true, barkBase: 0x3b4730, barkTop: 0x566945, trunkLen: 2.1, trunkRad: 0.30, maxDepth: 2, primarySplits: 5, spread: 0.88, crook: 0.22, lift: 0.08, clustersPerTwig: 5, clusterSpread: 0.68, clusterScale: 1.38, leafGeo: createLeafRosetteGeometry({ leafCount: 10, len: 0.38, width: 0.08, innerHex: 0x15421b, outerHex: 0x429136 }), sway: 0.05 },
+      { id: 27, cat: 'JUNGLE', short: '28. Sahyadri Teak', name: '28. Sahyadri Teak (Sagwan)', sub: 'Broad Rough Leaves & Cream Panicles', accent: '#a8cf46', type: 'BROAD', barkBase: 0x5c5042, barkTop: 0x7d6e5c, trunkLen: 2.3, trunkRad: 0.28, maxDepth: 2, primarySplits: 5, spread: 0.72, crook: 0.14, lift: 0.14, clustersPerTwig: 4, clusterSpread: 0.65, clusterScale: 1.35, leafGeo: createLeafRosetteGeometry({ leafCount: 8, len: 0.44, width: 0.13, droop: 0.10, innerHex: 0x23521b, outerHex: 0x5da334, flowerHex: 0xf5f2dc, flowerCenterHex: 0xd9c25b }), sway: 0.05 },
+      { id: 28, cat: 'JUNGLE', short: '29. Arjuna Liana', name: '29. Arjuna Giant + Liana Vines', sub: 'Buttressed Riverbank Tree & Green Vines', accent: '#6ec942', type: 'BROAD', buttressRoots: true, hangRot: true, barkBase: 0x6e6a60, barkTop: 0x948e82, trunkLen: 2.2, trunkRad: 0.30, maxDepth: 2, primarySplits: 5, spread: 0.92, crook: 0.20, lift: 0.06, clustersPerTwig: 4, clusterSpread: 0.62, clusterScale: 1.25, leafGeo: createNaturalLianaVineGeometry(), sway: 0.09 },
+      { id: 29, cat: 'JUNGLE', short: '30. Elephant Ear', name: '30. Ravine Giant Elephant-Ear', sub: 'Massive Ribbed Understory Leaves', accent: '#5bd446', type: 'ELEPHANT_EAR', barkBase: 0x2b4520, barkTop: 0x4c7836, leafGeo: createElephantEarLeafGeometry(), sway: 0.06 }
     ];
 
     const barkMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.0 });
     const leafMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.60, metalness: 0.0, side: THREE.DoubleSide });
-    const biolumeLeafMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, emissive: new THREE.Color(0x0c3630), emissiveIntensity: 0.9, side: THREE.DoubleSide });
     const groundPadMat = new THREE.MeshStandardMaterial({ color: 0x26301d, roughness: 0.95 });
 
     const btnList = document.getElementById('tree-buttons');
@@ -1080,7 +1079,7 @@
       group.add(woodMesh);
       clickableMeshes.push(woodMesh);
 
-      const leafMesh = new THREE.InstancedMesh(spec.leafGeo, spec.emissiveLeaf ? biolumeLeafMat : leafMat, spots.length);
+      const leafMesh = new THREE.InstancedMesh(spec.leafGeo, leafMat, spots.length);
       leafMesh.castShadow = true;
       leafMesh.receiveShadow = true;
       group.add(leafMesh);

@@ -45,17 +45,17 @@
 
 ---
 
-## 4. Deep Jungle & Rainforest Trees Added (Trees 23–30, Total 30)
-| # | Tree | Botanical / Style | Key 3D Jungle Features |
+## 4. Deep Sahyadri & Konkan Forest Trees Added (Trees 23–30, Total 30)
+| # | Tree | Botanical Name | Real Western Ghats / Maharashtra Features |
 |---|---|---|---|
-| **23** | **Kapok Emergent Giant** | *Ceiba pentandra* | Huge flaring **plank buttress roots**, towering trunk, & **hanging liana vines**. |
-| **24** | **Strangler Fig** | *Ficus aurea* | Braided **latticed multi-stem trunk cage**, hanging vines, & dense canopy. |
-| **25** | **Stilt-Root Mangrove** | *Rhizophora* spp. | Stands on **arching prop/stilt roots** with glossy swamp-jungle rosettes. |
-| **26** | **Giant Tree Fern** | *Cyathea* spp. | Fibrous dark trunk crowned with **16 lacy arching fern fronds & coiled fiddleheads**. |
-| **27** | **Epiphyte Rainforest Giant** | *Bertholletia* / Jungle | Mossy trunk & limbs hosting **epiphytic bromeliads/orchids** & dark-jade canopy. |
-| **28** | **Jungle Candelabra Umbrella** | *Dracaena* / Umbrella | Tightly forked candelabra branches forming a dense spiky umbrella dome. |
-| **29** | **Bioluminescent Deep Jungle** | Fantasy / Cave Rainforest | Gnarled dark trunk draped in **glowing cyan-violet hanging vine tendrils**. |
-| **30** | **Giant Elephant-Ear Tree** | *Alocasia macrorrhizos* | Thick understory stem with **massive ribbed arrow-shaped jungle leaves**. |
+| **23** | **Red Silk Cotton (Semal)** | *Bombax ceiba* | Towering Sahyadri forest giant with **plank buttress roots** & crimson flowers. |
+| **24** | **Strangler Fig (Umbar)** | *Ficus* spp. | Braided **latticed multi-stem trunk cage**, hanging aerial vines, & dense canopy. |
+| **25** | **Konkan Stilt-Root Mangrove** | *Rhizophora* spp. | Coastal Maharashtra swamp-forest tree standing on **arching prop/stilt roots**. |
+| **26** | **Sahyadri Giant Tree Fern** | *Cyathea* spp. | Shaded Western Ghats ravine tree fern with **16 lacy fronds & coiled fiddleheads**. |
+| **27** | **Behda (*Terminalia*) Giant** | *Terminalia bellirica* | Native Sahyadri framework tree hosting **moss & monsoon branch orchids**. |
+| **28** | **Sahyadri Teak (Sagwan)** | *Tectona grandis* | Classic Maharashtra deciduous hardwood with **huge broad rough leaves** & cream panicles. |
+| **29** | **Arjuna + Monsoon Liana Vines** | *Terminalia arjuna* | Pale buttressed riverbank tree draped in **natural green-olive hanging liana vines**. |
+| **30** | **Ravine Giant Elephant-Ear** | *Alocasia macrorrhizos* | Humid Sahyadri ravine understory plant with **massive ribbed arrow-heart leaves**. |
 
 ---
 
